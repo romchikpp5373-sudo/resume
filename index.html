@@ -71,7 +71,7 @@
   /* language toggle */
   .langbar{
     position:sticky; top:0; z-index:10;
-    display:flex; justify-content:flex-end;
+    display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:8px;
     padding:14px 24px; max-width:760px; margin:0 auto;
   }
   .langbar-inner{
@@ -85,6 +85,12 @@
   }
   .langbtn.active{ background:var(--accent); color:var(--bg); }
   .langbtn:not(.active):hover{ color:var(--ink); }
+  .printbtn{
+    font:600 14px/1.35 "Public Sans", "Segoe UI", sans-serif;
+    color:var(--accent-ink); background:var(--surface); border:1px solid var(--line);
+    border-radius:999px; padding:7px 14px; cursor:pointer; box-shadow:var(--shadow);
+  }
+  .printbtn:hover{ background:var(--accent-soft); }
 
   /* header */
   .target-role{ margin:0; font-size:1.15rem; font-weight:700; }
@@ -192,16 +198,44 @@
     .job:last-child{ border-bottom:none; }
   }
 
+  @page{ size:A4; margin:12mm 15mm; }
   @media print{
+    html:root, html:root:not([data-theme="light"]){
+      --ink:#1B222C;
+      --ink-soft:#343B45;
+      --ink-faint:#505862;
+      --accent:#2F6F5E;
+      --accent-ink:#1E4A3F;
+      --accent-soft:#E3EFEC;
+      --surface-2:#F5F6F7;
+      --line:#D7DADD;
+      --line-strong:#ADB4BD;
+      color-scheme:light;
+    }
     .langbar{ display:none; }
-    body{ background:#fff; }
-    .wrap{ padding:24px; }
+    body{ background:#fff; font-size:10pt; line-height:1.35; }
+    .wrap{ max-width:none; padding:0; }
+    header.hero{ gap:6px; margin-bottom:18px; break-inside:avoid; }
+    h1{ font-size:22pt; }
+    .meta-grid{ gap:6px 16px; padding-top:8px; }
+    section{ margin-top:18px; }
+    .eyebrow{ margin-bottom:8px; break-after:avoid; }
+    .job, .edu-item{ break-inside:avoid; }
+    .job{ padding-bottom:14px; }
+    .job-when::before, .job-when::after{ display:none; }
+    .job li{ margin-bottom:3px; }
+    .edu-item, .skill-group{ margin-bottom:8px; }
+    .skill-group{ break-inside:avoid; }
+    .chips{ gap:4px; }
+    .chip{ padding:2px 6px; }
+    footer{ margin-top:18px; padding-top:8px; break-inside:avoid; }
   }
 </style>
 </head>
 <body>
 
 <div class="langbar">
+  <button class="printbtn" id="print-resume" type="button" onclick="window.print()">Распечатать PDF</button>
   <div class="langbar-inner">
     <button class="langbtn active" id="btn-ru" onclick="setLang('ru')">RU</button>
     <button class="langbtn" id="btn-en" onclick="setLang('en')">EN</button>
@@ -549,6 +583,7 @@
     });
     document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
     document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.getElementById('print-resume').textContent = lang === 'en' ? 'Print PDF' : 'Распечатать PDF';
     document.documentElement.setAttribute('lang', lang);
   }
 </script>
