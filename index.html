@@ -112,6 +112,22 @@
   }
   .meta-value{ color:var(--ink); }
   .meta-value a{ color:var(--ink); text-decoration-color:var(--line-strong); }
+  .copy-contact{ display:none; }
+
+  @media screen and (max-width:600px), screen and (pointer:coarse){
+    .meta-value:has(.copy-contact){
+      display:flex; align-items:center; flex-wrap:wrap; gap:0 10px;
+      overflow-wrap:anywhere;
+    }
+    .copy-contact{
+      display:inline-flex; align-items:center; justify-content:center;
+      min-height:44px; padding:0 10px;
+      border:1px solid var(--line-strong); border-radius:8px;
+      background:var(--surface); color:var(--accent-ink);
+      font:600 .75rem/1.2 "Public Sans", "Segoe UI", sans-serif;
+      cursor:pointer;
+    }
+  }
 
   /* sections */
   section{ margin-top:44px; }
@@ -249,15 +265,24 @@
         </div>
         <div class="meta-item">
           <span class="meta-label">Email</span>
-          <span class="meta-value"><a href="mailto:romchikpp5373@gmail.com">romchikpp5373@gmail.com</a></span>
+          <span class="meta-value">
+            <a href="mailto:romchikpp5373@gmail.com">romchikpp5373@gmail.com</a>
+            <button type="button" class="copy-contact" data-copy="email" aria-label="Скопировать email">Копировать</button>
+          </span>
         </div>
         <div class="meta-item">
           <span class="meta-label">Telegram</span>
-          <span class="meta-value"><a href="https://t.me/roma_petrin" target="_blank" rel="noopener">@roma_petrin</a></span>
+          <span class="meta-value">
+            <a href="https://t.me/roma_petrin" target="_blank" rel="noopener">@roma_petrin</a>
+            <button type="button" class="copy-contact" aria-label="Скопировать ссылку на Telegram">Копировать</button>
+          </span>
         </div>
         <div class="meta-item">
           <span class="meta-label">GitHub</span>
-          <span class="meta-value"><a href="https://github.com/romchikpp5373-sudo" target="_blank" rel="noopener">romchikpp5373-sudo</a></span>
+          <span class="meta-value">
+            <a href="https://github.com/romchikpp5373-sudo" target="_blank" rel="noopener">romchikpp5373-sudo</a>
+            <button type="button" class="copy-contact" aria-label="Скопировать ссылку на GitHub">Копировать</button>
+          </span>
         </div>
         <div class="meta-item">
           <span class="meta-label">Локация</span>
@@ -411,15 +436,24 @@
         </div>
         <div class="meta-item">
           <span class="meta-label">Email</span>
-          <span class="meta-value"><a href="mailto:romchikpp5373@gmail.com">romchikpp5373@gmail.com</a></span>
+          <span class="meta-value">
+            <a href="mailto:romchikpp5373@gmail.com">romchikpp5373@gmail.com</a>
+            <button type="button" class="copy-contact" data-copy="email" aria-label="Copy email address">Copy</button>
+          </span>
         </div>
         <div class="meta-item">
           <span class="meta-label">Telegram</span>
-          <span class="meta-value"><a href="https://t.me/roma_petrin" target="_blank" rel="noopener">@roma_petrin</a></span>
+          <span class="meta-value">
+            <a href="https://t.me/roma_petrin" target="_blank" rel="noopener">@roma_petrin</a>
+            <button type="button" class="copy-contact" aria-label="Copy Telegram link">Copy</button>
+          </span>
         </div>
         <div class="meta-item">
           <span class="meta-label">GitHub</span>
-          <span class="meta-value"><a href="https://github.com/romchikpp5373-sudo" target="_blank" rel="noopener">romchikpp5373-sudo</a></span>
+          <span class="meta-value">
+            <a href="https://github.com/romchikpp5373-sudo" target="_blank" rel="noopener">romchikpp5373-sudo</a>
+            <button type="button" class="copy-contact" aria-label="Copy GitHub link">Copy</button>
+          </span>
         </div>
         <div class="meta-item">
           <span class="meta-label">Location</span>
@@ -563,6 +597,25 @@
 </div>
 
 <script>
+  document.querySelectorAll('.copy-contact').forEach(function(button){
+    const link = button.previousElementSibling;
+    const value = button.dataset.copy === 'email' ? link.textContent.trim() : link.href;
+    const label = button.textContent;
+    const isEnglish = button.closest('[data-lang-block]').dataset.langBlock === 'en';
+    let resetTimer;
+
+    button.addEventListener('click', async function(){
+      clearTimeout(resetTimer);
+      try {
+        await navigator.clipboard.writeText(value);
+        button.textContent = isEnglish ? 'Copied' : 'Скопировано';
+      } catch {
+        button.textContent = isEnglish ? 'Copy failed' : 'Не скопировано';
+      }
+      resetTimer = setTimeout(function(){ button.textContent = label; }, 2500);
+    });
+  });
+
   function setLang(lang){
     document.querySelectorAll('[data-lang-block]').forEach(function(el){
       el.classList.toggle('active', el.getAttribute('data-lang-block') === lang);
