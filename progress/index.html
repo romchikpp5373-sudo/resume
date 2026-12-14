@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lE2SWU6SpkmTHeZH4j1TDvHpkBEwPBcFbLBVlrNHMsU='; connect-src https://api.github.com; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
+<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cSS9q6Y0w8jQxf8Rl/hNe4xWiNlGrMGDwhWifLTGt2o='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><style>
 #settings{max-width:640px;margin:6vh auto;padding:clamp(18px,5vw,45px)}summary{font-size:21px}#key{padding:16px}#connect button{padding:12px 20px}#settings p{color:#42645e}#settings a{font-weight:bold}
 *{box-sizing:border-box}body{margin:auto;max-width:1090px;padding:24px;color:#183c38;background:#f4f6f1;font:16px/1.5 system-ui}header,nav,.row,label{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}header{margin-bottom:26px}b{font-size:19px}button,input,select,textarea{font:inherit;color:inherit;padding:9px 13px;border:1px solid #d5dfda;background:white;border-radius:12px;max-width:100%}button,select,label,input[type=checkbox]{cursor:pointer}button:hover,label:hover{background:#eff7e9}button:disabled{opacity:.5}button.dark{background:#154f47;color:white}section,details{background:white;border-radius:20px;padding:20px 24px;margin:14px 0;border:1px solid #e1e6de}summary{cursor:pointer;font-weight:600}.hero{background:#103f3b;color:white;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:12px}.ring{background:conic-gradient(#c0ec8e var(--v),#38615e 0);padding:10px;border-radius:50%}.ring div{width:115px;height:115px;border-radius:50%;display:grid;place-content:center;background:#103f3b;text-align:center}strong{font-size:32px}h1{font-size:clamp(23px,4vw,36px);line-height:1.15;margin:10px 0}h2{font-size:19px;margin:0}small,.muted,time{font-size:14px;color:#526c66}.hero small{color:#c0ec8e}label{padding:13px 0;border-top:1px solid #edf0ed}label:has(:checked){color:#61776f;text-decoration:line-through}input[type=checkbox]{accent-color:#217962;width:21px;height:21px;flex-shrink:0;margin:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid section{margin:0}.row{margin-bottom:14px}nav{flex-wrap:wrap;margin:20px 0}a{color:#186255}#notice{color:#9e4126}p{overflow-wrap:anywhere}#events{max-height:300px;overflow:auto}#events p{border-bottom:1px solid #ddd;padding-bottom:9px}.hero p{margin:0;max-width:590px}#state{font-size:14px}#key{width:100%}button{font-size:14px}
@@ -15,6 +15,24 @@
 #send{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #study select{min-width:0}#study .row{flex-wrap:wrap}
 @media(max-width:600px){#subjects button{padding:8px}#study section{padding:14px}}
+
+#lab{border:1px solid #cadad4;border-radius:12px;margin:12px 0;overflow:hidden}
+#lab .tools{padding:10px;background:#eff5f0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#lab button,#runs{font-size:13px;border-radius:7px;padding:7px 10px}
+#lab .cm-editor{font:15px/1.65 monospace}
+#lab .cm-scroller{min-height:180px;max-height:380px;overflow:auto}
+#lab .cm-focused{outline:2px solid #297368;outline-offset:-2px}
+#lab .cm-activeLine{background:#e5f7f0}
+#dbstate{background:#164f46;color:white;padding:8px 14px;font-size:14px}
+#output{overflow:auto;max-height:310px}
+#output pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#982f18;padding:12px}
+#output small{display:block;padding:8px}
+#output table{width:100%;border-collapse:collapse;font:14px monospace}
+#output td,#output th{padding:8px;text-align:left;border:1px solid #dfe7e5}
+#output th{background:#dcece5;position:sticky;top:0}
+#output tr:nth-child(odd){background:#f3f8f6}
+#schema{font:14px/1.7 monospace;overflow-wrap:anywhere;padding:10px 14px}
+#study:has(#lab:not([hidden])) #lesson{max-height:220px;overflow:auto}
 </style>
 <header><b>◩　Мой прогресс</b><span id="state">Закрытый дневник</span></header>
 <details open id="settings"><summary>Подключить дневник</summary>
@@ -29,7 +47,13 @@
 <select aria-label="Выбрать занятие" id="lessonList"></select>
 <div id="lesson"></div></section>
 <section><div class=row><h2>Твоя работа</h2><a id="openTask" target="_blank" rel="noreferrer">Карточка ↗</a></div>
-<textarea id="answer" rows="6" maxlength="12000" placeholder="Напиши решение, объясни ход мысли или задай вопрос…" aria-label="Твоя работа"></textarea>
+<div hidden id="lab">
+<div id="schema"><b>public</b><br>clients (id PK, name)<br>orders (id PK, client_id → clients.id, litres, status)</div>
+<div class="tools"><button id="execute" class="dark">▶ Выполнить · Ctrl+Enter</button><button id="script">Весь скрипт</button><button id="suggest">Подсказки</button><button id="example">Вставить пример</button><button id="restore">Сброс базы</button></div>
+<div id="cm"></div><div id="dbstate" role="status">Загрузка редактора…</div><div id="output"></div>
+<div class="tools"><select id="runs" aria-label="История SQL"><option>Вставить из истории вкладки</option></select></div></div>
+<p class="muted" hidden id="tips">Выполняется выделение или запрос под курсором. Разделяй команды точкой с запятой. Ctrl+Space — подсказки. База и история запусков живут до перезагрузки. На проверку отправляется весь текст редактора. Объяснения пиши после --.</p>
+<textarea id="answer"  rows="6" maxlength="12000" placeholder="Напиши решение, объясни ход мысли или задай вопрос…" aria-label="Твоя работа"></textarea>
 <div id="send"><button class="dark" id="submitWork">Отправить на проверку</button><button id="ask">Задать вопрос</button></div>
 <p class=muted>Каждая отправка сохраняется отдельно. Проверка в 22:00 и 07:00 МСК. Черновик исчезнет при перезагрузке. Ответы видны участникам репозитория. Не добавляй ключи и личные данные.</p></section>
 <section><h2>Попытки и разборы</h2><div id="attempts"></div></section></div>
@@ -83,7 +107,11 @@ if(refs.length)assigned.append(el('b','Занятия дня'))
  if(!active)return
  $('topic').textContent=current
  $('lessonList').replaceChildren(...lessons.filter(t=>topic(t)===current).map(t=>new Option((t.state==='closed'?'✓ ':'')+t.title.split(' | ').slice(1).join(' | '),t.number,false,t===active)))
- $('lesson').textContent=active.body
+ $('lesson').textContent=current==='SQL'?active.body.replace('Запросы здесь не выполняются.','Проверь результат в учебной базе.'):active.body
+let sqlMode=current==='SQL'
+$('tips').hidden=$('lab').hidden=!sqlMode
+$('answer').hidden=sqlMode
+if(sqlMode) import('./sql/editor.js').then(()=>{if(!$('lab').hidden)window.refreshSQL()}).catch(()=>{$('answer').hidden=false;$('dbstate').textContent='Редактор не загрузился. Доступно текстовое поле.'})
  $('openTask').href='https://github.com/'+repo+'/issues/'+active.number
  $('answer').style.fontFamily=['SQL','Python и API'].includes(current)?'monospace':'inherit'
  $('attempts').replaceChildren(...active.logs.map(l=>{let p=el('p',l);p.className=l.includes('[Разбор]')?'entry review':'entry';return p}))
@@ -91,7 +119,7 @@ if(refs.length)assigned.append(el('b','Занятия дня'))
 }
 $('lessonList').onchange=e=>{let t=lessons.find(x=>x.number==e.target.value);run(()=>choose(t))}
 $('reloadStudy').onclick=()=>run(()=>sync(false))
-function submitWork(kind){let text=$('answer').value.trim();if(!text){$('answer').focus();return}
+function submitWork(kind){let text=$('answer').value.trim();if(!text){$('answer').hidden?document.querySelector('.cm-content')?.focus():$('answer').focus();return}
  run(async()=>{let c=await api('/'+active.number+'/comments','POST',{body:'['+kind+']\n'+text})
  active.logs.unshift(c.user.login+' · '+stamp()+' · '+c.body)
  $('answer').value='';drafts.delete(active.number);$('notice').textContent='Запись сохранена в GitHub.'})}
