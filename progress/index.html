@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cSS9q6Y0w8jQxf8Rl/hNe4xWiNlGrMGDwhWifLTGt2o='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
+<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-KGkLTJN9ZB167IjAmA8pj/+heap4uysT+NW8D1fE06Q='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><style>
 #settings{max-width:640px;margin:6vh auto;padding:clamp(18px,5vw,45px)}summary{font-size:21px}#key{padding:16px}#connect button{padding:12px 20px}#settings p{color:#42645e}#settings a{font-weight:bold}
 *{box-sizing:border-box}body{margin:auto;max-width:1090px;padding:24px;color:#183c38;background:#f4f6f1;font:16px/1.5 system-ui}header,nav,.row,label{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}header{margin-bottom:26px}b{font-size:19px}button,input,select,textarea{font:inherit;color:inherit;padding:9px 13px;border:1px solid #d5dfda;background:white;border-radius:12px;max-width:100%}button,select,label,input[type=checkbox]{cursor:pointer}button:hover,label:hover{background:#eff7e9}button:disabled{opacity:.5}button.dark{background:#154f47;color:white}section,details{background:white;border-radius:20px;padding:20px 24px;margin:14px 0;border:1px solid #e1e6de}summary{cursor:pointer;font-weight:600}.hero{background:#103f3b;color:white;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:12px}.ring{background:conic-gradient(#c0ec8e var(--v),#38615e 0);padding:10px;border-radius:50%}.ring div{width:115px;height:115px;border-radius:50%;display:grid;place-content:center;background:#103f3b;text-align:center}strong{font-size:32px}h1{font-size:clamp(23px,4vw,36px);line-height:1.15;margin:10px 0}h2{font-size:19px;margin:0}small,.muted,time{font-size:14px;color:#526c66}.hero small{color:#c0ec8e}label{padding:13px 0;border-top:1px solid #edf0ed}label:has(:checked){color:#61776f;text-decoration:line-through}input[type=checkbox]{accent-color:#217962;width:21px;height:21px;flex-shrink:0;margin:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid section{margin:0}.row{margin-bottom:14px}nav{flex-wrap:wrap;margin:20px 0}a{color:#186255}#notice{color:#9e4126}p{overflow-wrap:anywhere}#events{max-height:300px;overflow:auto}#events p{border-bottom:1px solid #ddd;padding-bottom:9px}.hero p{margin:0;max-width:590px}#state{font-size:14px}#key{width:100%}button{font-size:14px}
@@ -32,7 +32,28 @@
 #output th{background:#dcece5;position:sticky;top:0}
 #output tr:nth-child(odd){background:#f3f8f6}
 #schema{font:14px/1.7 monospace;overflow-wrap:anywhere;padding:10px 14px}
-#study:has(#lab:not([hidden])) #lesson{max-height:220px;overflow:auto}
+
+#map{margin:12px 0 22px}
+#pairs{display:grid;grid-template-columns:1fr 1.65fr;gap:18px}
+#map table{width:100%;border-spacing:0;border:1px solid #d5e0dc;border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums;align-self:start}
+#map caption{text-align:left;padding:8px 0;font-weight:650}
+#map th,#map td{padding:10px 8px;text-align:left;border-bottom:1px solid #e1ebe6}
+#map th{background:#edf3ee;font-size:14px}
+#map code{display:block;color:#436b63;font-size:13px;font-weight:400}
+#map tr[data-client]{cursor:pointer}
+#map tr[data-client]:hover{background:#f4f9ea}
+#map tr.selected td{background:#e2f5e9}
+#map tr.selected td.key{background:#126754;color:white;font-weight:700}
+#map tr.selected button{color:#145944;font-weight:bold}
+#map button{padding:5px 10px;border-radius:7px}
+#map .paid{color:#166646}
+#explain{margin:14px 0;background:#f0f5eb;border-left:4px solid #238066;padding:14px;border-radius:6px;overflow-wrap:anywhere}
+#map pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#f6faf8;background:#153e39;padding:12px;border-radius:10px}
+#map details{padding:12px 14px}
+#map summary{font-size:16px}
+#map .picked{background:#145944;color:white}
+@media(max-width:740px){#pairs{grid-template-columns:1fr;gap:6px}#map td,#map th{font-size:12px;padding:8px 3px}#map code{font-size:11px}#map button{padding:5px;font-size:13px}#map .row{gap:4px}}
+
 </style>
 <header><b>◩　Мой прогресс</b><span id="state">Закрытый дневник</span></header>
 <details open id="settings"><summary>Подключить дневник</summary>
@@ -45,10 +66,25 @@
 <div hidden id="study">
 <section><div class=row><h2 id="topic"></h2><button id="reloadStudy">Обновить разбор</button></div>
 <select aria-label="Выбрать занятие" id="lessonList"></select>
+<div id="map" hidden>
+<h2>Кто сделал заказ?</h2>
+<p>Нажми на имя клиента или номер заказа. Тёмным цветом выделятся совпадающие номера клиентов.</p>
+<div id="pairs">
+<table><caption>Клиенты · clients</caption><thead><tr><th>№ клиента<code>id</code></th><th>Название<code>name</code></th></tr></thead><tbody id="clientRows"></tbody></table>
+<table><caption>Заказы · orders</caption><thead><tr><th>№ заказа<code>id</code></th><th>№ клиента<code>client_id</code></th><th>Литры<code>litres</code></th><th>Статус<code>status</code></th></tr></thead><tbody id="orderRows"></tbody></table>
+</div>
+<div id="explain" aria-live="polite"></div>
+<small>Исходные данные урока. Изменения в редакторе действуют только в учебной базе.</small>
+<details><summary>Как JOIN собирает одну таблицу из двух?</summary>
+<p>Сначала берём всех клиентов. Для каждого ищем заказы с тем же номером клиента. Каждое совпадение даёт отдельную строку.</p>
+<div class="row"><button id="inner">INNER JOIN</button><button id="left">LEFT JOIN</button></div>
+<pre id="sample"></pre><p id="difference"></p>
+<table><thead><tr><th>Клиент<code>name</code></th><th>№ заказа<code>id</code></th><th>Литры<code>litres</code></th></tr></thead><tbody id="joined"></tbody></table>
+</details><h2>Задания</h2></div>
 <div id="lesson"></div></section>
 <section><div class=row><h2>Твоя работа</h2><a id="openTask" target="_blank" rel="noreferrer">Карточка ↗</a></div>
 <div hidden id="lab">
-<div id="schema"><b>public</b><br>clients (id PK, name)<br>orders (id PK, client_id → clients.id, litres, status)</div>
+<div id="schema">clients.id = orders.client_id</div>
 <div class="tools"><button id="execute" class="dark">▶ Выполнить · Ctrl+Enter</button><button id="script">Весь скрипт</button><button id="suggest">Подсказки</button><button id="example">Вставить пример</button><button id="restore">Сброс базы</button></div>
 <div id="cm"></div><div id="dbstate" role="status">Загрузка редактора…</div><div id="output"></div>
 <div class="tools"><select id="runs" aria-label="История SQL"><option>Вставить из истории вкладки</option></select></div></div>
@@ -90,6 +126,44 @@ async function choose(t){
  if(t){await history(t);$('answer').value=drafts.get(t.number)||''}
  active=t
 }
+function setupMap(){
+ const clients=[[1,'Маяк'],[2,'Волга'],[3,'Луч']],orders=[[11,1,500,'paid'],[12,2,300,'new'],[13,1,200,'paid'],[14,2,400,'paid']]
+ function pick(id,order){
+  let name=clients.find(c=>c[0]===id)[1],matches=orders.filter(o=>o[1]===id)
+  for(let row of $('pairs').querySelectorAll('tbody tr')){
+   let yes=Number(row.dataset.client)===id
+   row.classList.toggle('selected',yes)
+   row.querySelector('button').setAttribute('aria-pressed',String(yes))
+  }
+  $('explain').textContent=(order?'В заказе №'+order+' указан client_id = '+id+'. ':'')+'В таблице clients номер '+id+' принадлежит компании «'+name+'». '+(matches.length?'В orders у неё два заказа — '+matches.map(o=>'№'+o[0]+' на '+o[2]+' л').join(' и ')+'. Всего '+matches.reduce((v,o)=>v+o[2],0)+' л, включая новые заказы.':'В orders нет строк с client_id = '+id+'. У этого клиента пока нет заказов.')
+ }
+ for(let [client,rows,target] of [[true,clients,'clientRows'],[false,orders,'orderRows']]){
+ for(let data of rows){
+ let row=$(target).insertRow(),id=data[client?0:1];row.dataset.client=id
+ row.onclick=()=>pick(id,client?null:data[0])
+ data.forEach((value,i)=>{let cell=row.insertCell()
+ if(i===(client?0:1))cell.className='key'
+ if(i===(client?1:0)){let b=el('button',String(value));b.type='button';cell.append(b)}
+ else if(i===3){cell.textContent=value==='paid'?'Оплачен':'Новый';cell.className=value;cell.append(el('code',value))}
+ else cell.textContent=value})
+ }}
+ function join(left){
+ $('joined').replaceChildren()
+ for(let b of [$('inner'),$('left')]){let yes=(b.id==='left')===left;b.classList.toggle('picked',yes);b.setAttribute('aria-pressed',String(yes))}
+ for(let [id,name] of clients){
+ let matches=orders.filter(o=>o[1]===id)
+ if(!matches.length&&left)matches.push([null,id,null])
+ for(let [num,,litres] of matches){
+ let row=$('joined').insertRow();if(num===null)row.className='selected'
+ for(let value of [name,num,litres])row.insertCell().textContent=value??'NULL'
+ }}
+ $('sample').textContent='SELECT clients.name, orders.id, orders.litres\nFROM clients\n'+(left?'LEFT':'INNER')+' JOIN orders\n  ON clients.id = orders.client_id\nORDER BY clients.id, orders.id;'
+ $('difference').textContent=left?'5 строк. «Луч» остался в результате. NULL означает, что для него нет данных заказа.':'4 строки. У «Маяка» и «Волги» по два заказа. «Луч» пропал, потому что совпадений нет.'
+ }
+ $('inner').onclick=()=>join(false);$('left').onclick=()=>join(true)
+ pick(1,11);join(false)
+}
+setupMap()
 function showStudy(){
  let tabs=$('subjects'),assigned=$('assigned')
  tabs.replaceChildren();assigned.replaceChildren()
@@ -109,6 +183,8 @@ if(refs.length)assigned.append(el('b','Занятия дня'))
  $('lessonList').replaceChildren(...lessons.filter(t=>topic(t)===current).map(t=>new Option((t.state==='closed'?'✓ ':'')+t.title.split(' | ').slice(1).join(' | '),t.number,false,t===active)))
  $('lesson').textContent=current==='SQL'?active.body.replace('Запросы здесь не выполняются.','Проверь результат в учебной базе.'):active.body
 let sqlMode=current==='SQL'
+$('map').hidden=!sqlMode
+if(sqlMode)$('lesson').textContent=$('lesson').textContent.replace(/clients\(id, name\)[\s\S]*?14 +2 +400 +paid\s*/,'').replace('20 минут · Вымышленные данные','20 минут · Вымышленные данные')
 $('tips').hidden=$('lab').hidden=!sqlMode
 $('answer').hidden=sqlMode
 if(sqlMode) import('./sql/editor.js').then(()=>{if(!$('lab').hidden)window.refreshSQL()}).catch(()=>{$('answer').hidden=false;$('dbstate').textContent='Редактор не загрузился. Доступно текстовое поле.'})
