@@ -1,0 +1,91 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YykxB1UxbZwyp1yp6ycmsh5YtPBmD2pwIha4+HIlcfE='; connect-src https://api.github.com; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><style>
+#settings{max-width:640px;margin:6vh auto;padding:clamp(18px,5vw,45px)}summary{font-size:21px}#key{padding:16px}#connect button{padding:12px 20px}#settings p{color:#42645e}#settings a{font-weight:bold}
+*{box-sizing:border-box}body{margin:auto;max-width:1090px;padding:24px;color:#183c38;background:#f4f6f1;font:16px/1.5 system-ui}header,nav,.row,label{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}header{margin-bottom:26px}b{font-size:19px}button,input,select{font:inherit;color:inherit;padding:9px 13px;border:1px solid #d5dfda;background:white;border-radius:12px;max-width:100%}button,select,label,input[type=checkbox]{cursor:pointer}button:hover,label:hover{background:#eff7e9}button:disabled{opacity:.5}button.dark{background:#154f47;color:white}section,details{background:white;border-radius:20px;padding:20px 24px;margin:14px 0;border:1px solid #e1e6de}summary{cursor:pointer;font-weight:600}.hero{background:#103f3b;color:white;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:12px}.ring{background:conic-gradient(#c0ec8e var(--v),#38615e 0);padding:10px;border-radius:50%}.ring div{width:115px;height:115px;border-radius:50%;display:grid;place-content:center;background:#103f3b;text-align:center}strong{font-size:32px}h1{font-size:clamp(23px,4vw,36px);line-height:1.15;margin:10px 0}h2{font-size:19px;margin:0}small,.muted,time{font-size:14px;color:#526c66}.hero small{color:#c0ec8e}label{padding:13px 0;border-top:1px solid #edf0ed}label:has(:checked){color:#61776f;text-decoration:line-through}input[type=checkbox]{accent-color:#217962;width:21px;height:21px;flex-shrink:0;margin:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid section{margin:0}.row{margin-bottom:14px}nav{flex-wrap:wrap;margin:20px 0}a{color:#186255}#notice{color:#9e4126}p{overflow-wrap:anywhere}#events{max-height:300px;overflow:auto}#events p{border-bottom:1px solid #ddd;padding-bottom:9px}.hero p{margin:0;max-width:590px}#state{font-size:14px}#key{width:100%}button{font-size:14px}
+@media(max-width:680px){body{padding:12px}.grid{grid-template-columns:1fr}.hero,section,details{padding:16px}.ring div{width:76px;height:76px}.ring{padding:6px}strong{font-size:23px}.hero p{font-size:14px}header{flex-wrap:wrap}nav{gap:7px}}
+</style>
+<header><b>◩　Мой прогресс</b><span id="state">Закрытый дневник</span></header>
+<details open id="settings"><summary>Подключить дневник</summary>
+<p>Задачи, отметки и журнал загружаются из закрытого репозитория GitHub. <b id="repo"></b></p>
+<p>Создай <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">ключ доступа GitHub ↗</a> на короткий срок. В Only select repositories выбери только свой дневник, в Permissions укажи Issues → Read and write. Для просмотра достаточно Read.</p>
+<form id="connect"><input type=password id="key" autocomplete=off placeholder="Ключ доступа GitHub" required><p><button class=dark>Открыть дневник →</button> <button type=button id="logout">Выйти</button></p></form>
+<small>Ключ остаётся в памяти вкладки до выхода или перезагрузки. Запросы отправляются только на api.github.com. Не пересылай ключ другим людям.</small></details>
+<p id="notice" role=status></p>
+<div hidden id="board"><section class=hero><div><small id="week"></small><h1 id="date"></h1><p id="focus"></p></div><div class=ring><div><strong id="percent"></strong><small id="score"></small></div></div></section>
+<nav><select aria-label="История по дням" id="dates"></select><button id="refresh">Обновить</button><button id="filter">Только открытые</button><a id="issue" target="_blank" rel="noreferrer">Проверить в GitHub ↗</a></nav>
+<main class=grid></main>
+<section><div class=row><h2>Журнал дня</h2><a id="journal">Все итоги ↗</a></div>
+<div id="events"></div><form id="note"><input required maxlength=500 style="width:100%" placeholder="Комментарий к проверке" aria-label="Комментарий"><p><button class=dark>Добавить запись</button></p></form></section>
+<p class=muted id="help"></p>
+</div><script>
+const $=id=>document.getElementById(id)
+const repo=location.hash.slice(1),base='https://api.github.com/repos/'+repo+'/issues'
+let days=[],day,token='',only=false,busy=false
+$('logout').onclick=()=>location.reload()
+if(!/^[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+$/.test(repo)){
+ $('notice').textContent='Открой личную ссылку с адресом репозитория после #.';$('connect').hidden=true
+}else{
+ $('repo').textContent=repo
+ $('journal').href='https://github.com/'+repo+'/blob/main/progress/log.md'
+}
+const stamp=()=>new Date().toLocaleString('ru',{timeZone:'Europe/Moscow'}),iso=d=>d.title.slice(7,17)
+function el(tag,txt){let e=document.createElement(tag);e.textContent=txt;return e}
+async function api(path,method='GET',obj){
+let r=await fetch(base+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},cache:'no-store',redirect:'error',body:obj?JSON.stringify(obj):undefined})
+if(!r.ok)throw Error('GitHub · '+r.status+'. Проверь доступ к репозиторию и права Issues.');return r.json()}
+async function all(path){let list=[];for(let i=1;;i++){let page=await api(path+'per_page=100&page='+i);list.push(...page);if(page.length<100)return list}}
+function render(){
+$('board').hidden=!day
+$('state').textContent=busy?'Обновление…':day?'● GitHub':'Закрытый дневник'
+$('logout').hidden=!day
+$('settings').querySelector('summary').textContent=day?'Подключение и выход':'Подключить дневник'
+$('help').textContent='Изменения сохраняются в GitHub. Нажми «Обновить», чтобы увидеть свежие отметки.'
+$('connect').querySelector('button').disabled=busy
+if(!day)return
+$('dates').replaceChildren(...days.map(d=>new Option(iso(d).split('-').reverse().join('.'),d.number,false,d===day)))
+$('issue').href='https://github.com/'+repo+'/issues/'+day.number
+let dt=new Date(iso(day)+'T12:00Z'),n=Math.floor((dt-Date.parse(iso(days.at(-1))+'T12:00Z'))/86400000)
+$('week').textContent='НЕДЕЛЯ '+(1+Math.floor(n/7))+'   /   ДЕНЬ '+(n+1)
+$('date').textContent=dt.toLocaleDateString('ru',{day:'numeric',month:'long',weekday:'long'})
+$('focus').textContent=day.body.split('\n').find(s=>/^Сегодня|^Фокус/.test(s))||'Отмечай завершённые дела'
+let main=document.querySelector('main'),group='Дела',groups=new Map(),count=0,done=0
+main.replaceChildren()
+day.body.split('\n').forEach((line,i)=>{
+if(/^#{1,6} /.test(line))group=line.replace(/^#+ /,'')
+let m=line.match(/^\s*[-*] \[([ xX])\] (.+)/);if(!m)return
+let checked=m[1]!==' ';count++;if(checked)done++
+if(!groups.has(group))groups.set(group,[])
+groups.get(group).push({i,checked,name:m[2]})
+})
+for(let [name,items] of groups){
+let s=el('section',''),h=el('div','');h.className='row';h.append(el('h2',name),el('small',items.filter(t=>t.checked).length+' / '+items.length));s.append(h)
+for(let t of items){if(only&&t.checked)continue
+let label=el('label',''),box=el('input','');box.type='checkbox';box.checked=t.checked;box.onchange=()=>run(()=>toggle(t));label.append(box,el('span',t.name));s.append(label)}
+if(s.children.length>1)main.append(s)}
+if(!main.children.length)main.append(el('p',count?'Все пункты выполнены':'В карточке нет чек-листа'))
+let pct=count?Math.round(done/count*100):0
+$('score').textContent=done+' из '+count;$('percent').textContent=pct+'%';document.querySelector('.ring').style.setProperty('--v',pct+'%')
+let logs=day.logs||[]
+$('events').replaceChildren(...logs.map(l=>el('p',l)))
+if(!logs.length)$('events').append(el('p','Записей пока нет'))
+document.querySelectorAll('button,input,select').forEach(e=>e.disabled=busy)
+}
+async function run(fn){if(busy)return;busy=true;$('notice').textContent='';render();try{await fn()}catch(e){$('notice').textContent=e.message}finally{busy=false;render()}}
+async function history(d){let a=await all('/'+d.number+'/comments?');d.logs=a.reverse().map(c=>c.user.login+' · '+new Date(c.created_at).toLocaleString('ru',{timeZone:'Europe/Moscow'})+' · '+c.body)}
+async function sync(latest){let list=(await all('?state=all&')).filter(d=>!d.pull_request&&/^\[День\] \d{4}-\d\d-\d\d/.test(d.title)).sort((a,b)=>iso(b).localeCompare(iso(a)));if(!list.length)throw Error('Карточки не найдены')
+let selected=(!latest&&list.find(d=>d.number===day.number))||list[0];await history(selected);days=list;day=selected}
+async function log(text){
+let c=await api('/'+day.number+'/comments','POST',{body:text});day.logs.unshift(c.user.login+' · '+stamp()+' · '+text)}
+async function toggle(t){let lines=day.body.split('\n'),msg=(t.checked?'Снята отметка · ':'Готово · ')+t.name
+lines[t.i]=lines[t.i].replace(/\[[ xX]\]/,t.checked?'[ ]':'[x]');let body=lines.join('\n')
+if(token){let path='/'+day.number,now=await api(path);if(now.body!==day.body){day.body=now.body;throw Error('Карточку изменили. Проверь обновлённые отметки и повтори действие.')}
+await api(path,'PATCH',{body})}
+day.body=body;try{await log(msg)}catch(e){throw Error('Не удалось сохранить журнал. Проверь отметку. '+e.message)}}
+$('connect').onsubmit=e=>{e.preventDefault();run(async()=>{let prev=token;token=$('key').value.trim();$('key').value='';try{await sync(true);$('settings').open=false}catch(e){token=prev;throw e}})}
+$('dates').onchange=e=>{let d=days.find(x=>x.number==e.target.value);run(async()=>{if(token)await history(d);day=d})}
+$('filter').onclick=()=>{only=!only;$('filter').textContent=only?'Все пункты':'Только открытые';render()}
+$('refresh').onclick=()=>token?run(()=>sync(true)):location.reload()
+$('note').onsubmit=e=>{e.preventDefault();let input=e.target.querySelector('input');if(input.value.trim())run(async()=>{await log(input.value.trim());input.value=''})}
+document.addEventListener('visibilitychange',()=>{if(token&&day&&!document.hidden&&!busy&&!$('note').querySelector('input').value)run(()=>sync(day===days[0]))})
+render()
+</script></html>
