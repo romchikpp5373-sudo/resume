@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-g1fq6oN+0b0tf0ZSIifb7JForRmC9RfhPyuQjTfaKAI='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
+<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5t8kcXtJv5GPR+mwmxIySPg/tLn+64G2zu58ArXxgtQ='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><style>:root{color-scheme:dark;--bg:#0c1017;--card:#151c26;--sub:#1d2734;--line:#2c3849;--dim:#a8b6c8;--green:#69e4bd;--gap:clamp(12px,1.25vw,24px);--pad:clamp(16px,1.6vw,32px);font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:#eaf1fa;scrollbar-color:#46566c var(--bg)}
 *{box-sizing:border-box}body{margin:0;width:100%;padding:0 var(--pad) var(--pad);min-height:100dvh} [hidden]{display:none!important}
 h1,h2,p{margin:0}h1{font-size:clamp(26px,2.4vw,48px);letter-spacing:-.04em;line-height:1.15;margin:10px 0}h1:first-letter{text-transform:uppercase}h2,b{font-size:1.17rem;line-height:1.35;letter-spacing:-.022em}
@@ -85,6 +85,21 @@ body:has(#settings:not([open])) #state{display:none}
 #map td,#map th{font-size:12px;padding:8px 3px}#map button{font-size:12px;padding:6px}#map code{font-size:11px}.level{grid-template-columns:repeat(5,minmax(0,1fr))}.level button{font-size:14px}
 button,select{padding:9px;font-size:13px}nav a{margin-left:0}input,textarea{font-size:16px}#course b{font-size:16px}#settings[open]{padding:16px}}
 @media(max-width:400px){#settings:not([open]) summary{font-size:0}#settings:not([open]) summary:after{content:"Аккаунт ▾";font-size:13px}#settings:not([open]) summary::marker{font-size:0}}
+#sub{margin-bottom:var(--gap);gap:6px}
+#sub button{background:transparent;border-color:transparent;color:var(--dim)}
+#sub button[aria-pressed=true]{color:var(--green);background:#14332e}
+.dayRow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;margin-top:16px}
+.dayRow progress{width:100%;accent-color:var(--green)}
+.scroll{overflow:auto;margin-top:18px}.scroll table{width:100%;white-space:nowrap;text-align:left;border-collapse:collapse}
+.scroll td,.scroll th{padding:12px;border-bottom:1px solid var(--line)}
+#metrics{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px}
+#metrics label{display:grid;flex:1 1 125px;min-width:0}#metrics input{width:100%}
+#study details,.grid details{padding:12px;background:#111822;border-radius:11px;margin:10px 0}
+#study details a,nav details a{display:inline-block;margin:12px}
+#study #send{margin-top:12px}
+#daily nav details{padding:9px 13px}#syntax{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--green)}
+#overview nav{margin-bottom:18px}
+@media(max-width:740px){#sub{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr))}#sub button{padding:9px 0;font-size:12px}#subjects button:nth-child(4),#subjects button:nth-child(5){grid-column:span 3}#subjects{grid-template-columns:repeat(6,1fr)}#subjects button{grid-column:span 2}}
 </style>
 <header><b><svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" aria-hidden="true"><path d="M5 18v-4m7 4V9m7 9V4"/></svg>Мой прогресс</b><span id="state">Закрытый дневник</span></header>
 <details open id="settings"><summary>Подключить дневник</summary>
@@ -93,15 +108,15 @@ button,select{padding:9px;font-size:13px}nav a{margin-left:0}input,textarea{font
 <form id="connect"><input type=password id="key" autocomplete=off placeholder="Ключ доступа GitHub" required><label><input id="remember" type="checkbox">Запомнить на этом устройстве</label><small id="sessionInfo" role="status"></small><p><button class=dark>Открыть дневник →</button> <button type=button id="logout">Выйти</button></p></form>
 <small>Включай автовход только на личном устройстве. Зашифрованный ключ хранится в этом браузере. Любой, кто откроет дневник в этом профиле, получит доступ. «Выйти» удаляет сохранённый ключ. Без галочки вход действует до перезагрузки. Запросы отправляются только на api.github.com. Не пересылай ключ другим людям.</small></details>
 <p id="notice" role=status></p>
-<div hidden id="board"><div id="subjects"></div>
+<div hidden id="board"><div id="subjects"></div><nav id="sub"></nav><section id="overview" hidden></section>
 <div hidden id="study">
-<section><div class=row><h2 id="topic"></h2><button id="reloadStudy">Обновить разбор</button></div>
+<section><div class=row><h2 id="topic"></h2><details><summary>Ещё</summary><button id="reloadStudy">Обновить разбор</button><a id="openTask" target="_blank" rel="noreferrer">Карточка GitHub ↗</a></details></div>
 <div hidden id="course">
 <div class=row><b>Практика SQL</b><b id="total"></b></div>
 <progress id="bar" max="50" value="0" aria-label="Решено задач"></progress>
-<div id="numbers"></div>
+<details id="catalog"><summary>Все 50 заданий</summary><div id="numbers"></div><small>Зелёный цвет означает зачёт. Рамка выделяет текущее задание.</small></details>
 <h2 id="taskTitle"></h2><p id="question"></p>
-<small>Выбери номер. Зелёный с галочкой — решено, рамка — текущая задача. До № 31 соединять таблицы не нужно.</small></div>
+<details id="theory"><summary>Правило и пример</summary><p id="rule"></p><small>Пример на другой таблице</small><pre id="syntax"></pre></details></div>
 <select aria-label="Выбрать занятие"  id="lessonList"></select>
 <div id="map" hidden>
 <h2>Кто сделал заказ?</h2>
@@ -112,28 +127,28 @@ button,select{padding:9px;font-size:13px}nav a{margin-left:0}input,textarea{font
 </div>
 <div id="explain" aria-live="polite"></div>
 <small>Исходные данные урока. Изменения в редакторе действуют только в учебной базе.</small>
-<details><summary>Как JOIN собирает одну таблицу из двух?</summary>
+<details id="joins"><summary>Как JOIN собирает одну таблицу из двух?</summary>
 <p>Сначала берём всех клиентов. Для каждого ищем заказы с тем же номером клиента. Каждое совпадение даёт отдельную строку.</p>
 <div class="row"><button id="inner">INNER JOIN</button><button id="left">LEFT JOIN</button></div>
 <pre id="sample"></pre><p id="difference"></p>
 <table><thead><tr><th>Клиент<code>name</code></th><th>№ заказа<code>id</code></th><th>Литры<code>litres</code></th></tr></thead><tbody id="joined"></tbody></table>
 </details></div>
-<details id="theory"><summary>Правила и примеры первого урока</summary></details><div id="lesson"></div></section>
-<section><div class=row><h2>Твоя работа</h2><a id="openTask" target="_blank" rel="noreferrer">Карточка →</a></div>
+<div id="lesson"></div><details id="plan" hidden><summary>План направления</summary><ol id="steps"></ol></details></section>
+<section><div class=row><h2>Твоя работа</h2></div>
 <div hidden id="lab">
-<div id="taskTag" hidden></div><div id="schema">clients.id = orders.client_id</div>
-<div class="tools"><button id="execute" class="dark">Выполнить · Ctrl+Enter</button><button id="script">Весь скрипт</button><button id="suggest">Подсказки</button><button id="example">Вставить пример</button><button id="restore">Сброс базы</button></div>
+<div id="schema">clients.id = orders.client_id</div>
+<div class="tools"><button id="execute" class="dark">Выполнить · Ctrl+Enter</button><button id="script">Весь скрипт</button><button id="suggest">Подсказки</button><button id="example">Вставить пример</button><details><summary>Настройки</summary><button id="restore">Сброс базы</button></details></div>
 <div id="cm"></div><div id="dbstate" role="status">Загрузка редактора…</div><div id="output"></div>
-<div class="tools"><select id="runs" aria-label="История SQL"><option>Вставить из истории вкладки</option></select></div></div>
+<details><summary>История запусков</summary><select id="runs" aria-label="История SQL"><option>Вставить из истории вкладки</option></select></details></div>
 <p class="muted" hidden id="tips">Выполняется выделение или запрос под курсором. Разделяй команды точкой с запятой. Ctrl+Space — подсказки. База и история запусков живут до перезагрузки. На проверку отправляется весь текст редактора. Объяснения пиши после --.</p>
 <textarea id="answer"  rows="6" maxlength="12000" placeholder="Напиши решение, объясни ход мысли или задай вопрос…" aria-label="Твоя работа"></textarea>
 <div hidden id="checkArea"><div class=row><button class=dark id="grade">Проверить и сохранить</button><button id="advance">Дальше →</button></div><p role=status id="progressMsg"></p>
-<p class=muted>Проверяется один запрос из всего редактора на двух чистых наборах. Сравниваются значения, столбцы по порядку и сортировка, если она задана. Имена столбцов не учитываются. Верное решение сохраняется в закрытом журнале. Для разбора ошибки отправь попытку ниже.</p></div><div id="send"><button class="dark" id="submitWork">Отправить на проверку</button><button id="ask">Задать вопрос</button></div>
+<p class=muted>Проверяется один запрос из всего редактора на двух чистых наборах. Сравниваются значения, столбцы по порядку и сортировка, если она задана. Имена столбцов не учитываются. Верное решение сохраняется в закрытом журнале. Для разбора ошибки отправь попытку ниже.</p></div><details id="manual"><summary>Спросить или отправить на разбор</summary><div id="send"><button class="dark" id="submitWork">Отправить на проверку</button><button id="ask">Задать вопрос</button></div></details>
 <p class=muted>Каждая отправка сохраняется отдельно. Проверка в 22:00 и 07:00 МСК. Черновик исчезнет при перезагрузке. Ответы видны участникам репозитория. Не добавляй ключи и личные данные.</p></section>
-<section><h2>Попытки и разборы</h2><div id="attempts"></div></section></div>
+<section><details><summary id="reviewTitle">Попытки и разборы</summary><div id="attempts"></div></details></section></div>
 <div id="daily"><section class=hero><div><small id="week"></small><h1 id="date"></h1><p id="focus"></p></div><div class=ring><div><strong id="percent"></strong><small id="score"></small></div></div></section>
-<div id="assigned"></div><nav><select aria-label="История по дням" id="dates"></select><button id="refresh">Обновить</button><button id="filter">Только открытые</button><a id="issue" target="_blank" rel="noreferrer">Проверить в GitHub →</a></nav>
-<main class=grid></main>
+<div id="assigned"></div><nav><details><summary>Ещё</summary><select aria-label="История по дням" id="dates"></select><button id="refresh">Обновить</button><a id="issue" target="_blank" rel="noreferrer">Проверить в GitHub →</a></details><button id="filter">Только открытые</button></nav>
+<details id="priorities"><summary>Три ближайших дела</summary><ol id="next"></ol></details><main class=grid></main><details><summary>Записать показатели дня</summary><p>Заполни нужные поля. Запись видна участникам закрытого дневника. Для каждого поля учитывается последнее значение за день.</p><form id="metrics"></form></details>
 <section><div class=row><h2>Журнал дня</h2><a id="journal">Все итоги →</a></div>
 <div id="events"></div><form id="note"><input required maxlength=500 style="width:100%" placeholder="Комментарий к проверке" aria-label="Комментарий"><p><button class=dark>Добавить запись</button></p></form></section>
 <p class=muted id="help"></p>
@@ -267,13 +282,13 @@ function paint(){
  $('taskTitle').className=passed.has(num)?'solved':''
  $('question').textContent=question
  $('progressMsg').textContent=feedback||(passed.has(num)?'✓ Решено · результат сохранён':'')
- $('taskTag').textContent='№ '+num+' · '+question
+ explainTask()
  $('advance').textContent=count===50?'Повторить с начала':'Дальше →'
 }
 function go(n){
  if(busy||!training())return
  saved.set(num,$('answer').value)
- num=n;feedback=''
+ num=n;feedback='';$('catalog').open=false
  $('answer').value=saved.get(n)??passed.get(n)??''
  paint();window.refreshSQL?.()
  $('taskTitle').scrollIntoView({block:'center'})
@@ -354,26 +369,193 @@ function setupMap(){
  pick(1,11);join(false)
 }
 setupMap()
+let view='Сегодня'
+const sections={'Сегодня':['Здоровье','Финансы','Моё развитие'],SQL:['SQL'],'Английский':['Английский'],'Проекты':['Автоматизация','Python и API'],'Карьера':['Карьера']}
+const groupOf=name=>Object.keys(sections).find(k=>sections[k].includes(name))||'Сегодня'
+const latestLesson=name=>lessons.find(t=>topic(t)===name&&t.state==='open')||lessons.find(t=>topic(t)===name)
+const openLesson=t=>run(()=>choose(t))
+const moscow=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Moscow'})
+const todayCard=()=>days.find(d=>iso(d)===moscow())||days[0]
+function selectDay(d){
+ run(async()=>{
+ if(d!==day&&($('note').querySelector('input').value.trim()||[...$('metrics').querySelectorAll('input')].some(f=>f.value)))throw Error('Сначала сохрани или очисти запись к выбранному дню.')
+ if(d!==day)await history(d)
+ day=d;view='Сегодня';only=false;await choose(null)
+ })
+}
+function tab(parent,name,selected,action){
+ const b=button(name,action)
+ b.setAttribute('aria-pressed',String(selected));parent.append(b)
+}
+function navigation(){
+ const tabs=$('subjects'),sub=$('sub'),current=active?groupOf(topic(active)):'Сегодня'
+ tabs.replaceChildren();sub.replaceChildren()
+ for(const [name,names] of Object.entries(sections)){
+ const t=names.map(latestLesson).find(Boolean)
+ if(name==='Сегодня'||t)tab(tabs,name,current===name,()=>name==='Сегодня'?selectDay(todayCard()):openLesson(t))
+ }
+ if(current==='Сегодня'){
+ for(const name of ['Сегодня','Неделя','Статистика','История']){
+ tab(sub,name,!active&&view===name,()=>{
+ if(name==='Сегодня')return selectDay(todayCard())
+ run(async()=>{await choose(null);view=name;if(name==='Статистика')await loadStats()})
+ })
+ }
+ }else if(current==='Проекты'){
+ for(const name of sections[current]){
+ const t=latestLesson(name)
+ if(t)tab(sub,name,topic(active)===name,()=>openLesson(t))
+ }
+ }
+ sub.hidden=!sub.childElementCount
+ $('daily').hidden=!!active||view!=='Сегодня'
+ $('study').hidden=!active
+ $('overview').hidden=!!active||view==='Сегодня'
+ if(!$('overview').hidden)overview()
+}
+function tally(d){
+ const checks=d.body.match(/^\s*[-*] \[[ xX]\] .+/gm)||[]
+ return [checks.filter(x=>/^[\s*-]+\[x\]/i.test(x)).length,checks.length]
+}
+function dayRow(d){
+ const row=el('div',''),[done,total]=tally(d)
+ row.className='dayRow'
+ const meter=el('progress','');meter.max=total||1;meter.value=done;meter.setAttribute('aria-label','Выполнено за '+iso(d))
+ row.append(button(iso(d).split('-').reverse().join('.'),()=>selectDay(d)),meter,el('b',done+' / '+total))
+ return row
+}
+let stats=[]
+async function loadStats(){
+ stats=[]
+ const cutoff=Date.parse(moscow())-29*86400000
+ for(const d of days.filter(d=>Date.parse(iso(d))>=cutoff&&iso(d)<=moscow())){
+ await history(d)
+ const values={}
+ for(const line of d.logs){
+ const match=line.match(/ · \[Показатели\] (.*)$/)
+ if(match)for(const pair of match[1].split(', ')){
+ const [k,v]=pair.split('=')
+ if(/^\d+(\.\d+)?$/.test(v)&&!Object.hasOwn(values,k))values[k]=v
+ }
+ }
+ stats.push([d,values])
+ }
+ const course=lessons.find(t=>t.number===3&&topic(t)==='SQL')
+ if(course)await history(course)
+}
+const fields=['Вес, кг','Сон, ч','Энергия / 10','Расходы, ₽','Учёба, мин']
+function overview(){
+ const box=$('overview');box.replaceChildren(el('h2',view))
+ if(view==='Статистика'){
+ const rows=stats.map(([d])=>tally(d))
+ const done=rows.reduce((s,r)=>s+r[0],0),all=rows.reduce((s,r)=>s+r[1],0)
+ box.append(el('p','За последние 30 дней · '+done+' из '+all+' отметок  /  SQL за всё время · '+passed.size+' из 50'))
+ box.append(el('small','Добавляй показатели в карточке дня. Прочерк означает, что записи нет.'))
+ const scroll=el('div',''),table=el('table','');scroll.className='scroll'
+ const head=table.createTHead().insertRow()
+ for(const k of ['Дата','Дела',...fields])head.append(el('th',k))
+ const body=table.createTBody()
+ for(const [d,values] of stats){
+ const row=body.insertRow()
+ for(const v of [iso(d),tally(d).join('/'),...fields.map((_,i)=>values[i]??'—')])row.insertCell().textContent=v
+ }
+ scroll.append(table);box.append(scroll);return
+ }
+ let list=days
+ if(view==='Неделя'){
+ const now=Date.parse(moscow()),start=now-((new Date(now).getUTCDay()+6)%7)*86400000
+ list=days.filter(d=>Date.parse(iso(d))>=start&&Date.parse(iso(d))<start+604800000).reverse()
+ box.append(el('p','Воскресенье · проверь бюджет и подведи итоги недели.'))
+ const links=el('nav','')
+ for(const name of [...new Set(lessons.map(topic))].filter(n=>groupOf(n)==='Сегодня')){
+ links.append(button(name,()=>openLesson(latestLesson(name))))
+ }
+ box.append(links)
+ }else box.append(el('p','Выбери дату, чтобы открыть чек-лист, записи и разбор дня.'),Object.assign(el('a','Все итоги ↗'),{href:$('journal').href}))
+ if(!list.length)box.append(el('p','За эту неделю пока нет карточек.'))
+ for(const d of list)box.append(dayRow(d))
+}
+fields.forEach((name,i)=>{
+ const label=el('label',name),input=el('input','')
+ input.type='number';input.min=0;input.step='any';input.max=[999,24,10,1e9,1440][i]
+ label.append(input);$('metrics').append(label)
+})
+$('metrics').append(el('button','Записать в журнал'))
+$('metrics').onsubmit=e=>{
+ e.preventDefault()
+ const values=[...e.target.querySelectorAll('input')].flatMap((f,i)=>f.value?[i+'='+Number(f.value)]:[])
+ if(values.length)run(async()=>{await log('[Показатели] '+values.join(', '));e.target.reset();$('metrics').parentElement.open=false})
+}
+function readable(line){
+ return line.replace(/\[Показатели\] (.*)$/,(_,s)=>s.split(', ').map(p=>{const [i,v]=p.split('=');return (fields[i]||i)+' · '+v}).join('  /  '))
+}
+const guide=[
+ [5,'SELECT выбирает столбцы, FROM указывает таблицу. Звёздочка означает все поля.','SELECT title, price FROM books'],
+ [10,'WHERE оставляет строки по условию. Текст пиши в одинарных кавычках. Операторы сравнения включают =, <>, >=, <=.','SELECT title FROM books WHERE price >= 100'],
+ [12,'ORDER BY сортирует по полям слева направо. DESC означает убывание, ASC — возрастание. LIMIT ограничивает число строк.','SELECT title FROM books ORDER BY price DESC, title ASC LIMIT 3'],
+ [14,'AND требует выполнения обоих условий, OR — хотя бы одного.','SELECT title FROM books WHERE price > 100 AND stock > 0 ORDER BY price DESC'],
+ [15,'BETWEEN включает обе границы.','SELECT title FROM books WHERE price BETWEEN 100 AND 500'],
+ [16,'IN сравнивает со списком.','SELECT title FROM books WHERE id IN (2, 5)'],
+ [17,'ILIKE ищет без учёта регистра. % означает любое число символов.','SELECT title FROM books WHERE title ILIKE \'%кот%\''],
+ [18,'DISTINCT убирает повторы строк.','SELECT DISTINCT genre FROM books ORDER BY genre'],
+ [19,'Выражение в SELECT вычисляется для каждой строки.','SELECT price * stock AS value FROM books'],
+ [20,'OFFSET пропускает строки после сортировки.','SELECT title FROM books ORDER BY price DESC, id LIMIT 2 OFFSET 3'],
+ [25,'COUNT(*) считает строки, COUNT(DISTINCT поле) — уникальные значения. SUM складывает, MIN и MAX находят границы, AVG — среднее. ROUND округляет.','SELECT COUNT(*), ROUND(AVG(price), 1) FROM books WHERE stock > 0'],
+ [28,'GROUP BY создаёт группы. Поля вне агрегатных функций обычно перечисляют в GROUP BY. WHERE фильтрует до группировки.','SELECT genre, SUM(stock) FROM books GROUP BY genre ORDER BY genre'],
+ [30,'HAVING фильтрует группы после вычисления итогов.','SELECT genre, COUNT(*) FROM books GROUP BY genre HAVING COUNT(*) > 3'],
+ [32,'JOIN связывает строки по условию ON. Короткие имена таблиц помогают различать поля.','SELECT b.title, a.name FROM books b JOIN authors a ON a.id = b.author_id'],
+ [37,'LEFT JOIN сохраняет строки слева. Без совпадения поля справа равны NULL. COUNT(поле) пропускает NULL, COALESCE подставляет замену.','SELECT a.name, COUNT(b.id) FROM authors a LEFT JOIN books b ON b.author_id = a.id GROUP BY a.id, a.name'],
+ [40,'CASE выбирает значение по условию. FILTER ограничивает строки одной агрегатной функции. Для дробного деления используй 100.0.','SELECT SUM(CASE WHEN stock > 0 THEN 1 ELSE 0 END) FROM books'],
+ [44,'Подзапрос в скобках даёт значение для сравнения. NOT EXISTS проверяет отсутствие строк. WITH позволяет назвать промежуточный результат.','SELECT title FROM books WHERE price < (SELECT AVG(price) FROM books)'],
+ [50,'OVER задаёт окно. PARTITION BY делит строки на группы, ORDER BY задаёт порядок. ROW_NUMBER нумерует, LAG берёт предыдущее значение, DENSE_RANK даёт ранг без пропусков. SUM с OVER считает итог по окну.','SELECT title, ROW_NUMBER() OVER (PARTITION BY genre ORDER BY price, id) FROM books']
+]
+function explainTask(){
+ const [,rule,example]=guide.find(([end])=>num<=end)
+ $('rule').textContent=rule
+ $('syntax').textContent=example+';'
+ $('joins').hidden=$('schema').hidden=num<31
+}
+function bundle(name,t){
+ if(/взвес|обхват|передать показатели|измерить вес/i.test(t.name))return 'Утренние показатели'
+ if(/работ/i.test(name)&&/заяв|клиент|отказ|предложени/i.test(t.name))return 'Работа с заявками'
+ if(/здоров/i.test(name))return 'Самочувствие и привычки'
+ return ''
+}
+
+const plans={
+ 'Проекты':['Проверить расчёты калькулятора на учебных данных','Разобрать формулы и структуру кода','Упростить ввод и проверку данных','Подготовить шаблон коммерческого предложения','Автоматизировать заполнение договора','Повторить один расчёт на Python','Получить тестовые данные через API','Описать результат в портфолио без данных компании'],
+ 'Карьера':['Сравнить две роли и выбрать целевую','Собрать требования из вакансий и оценить свои навыки','Подготовить резюме и примеры работ','Записывать отклики и следующие шаги в журнал','Разбирать вопросы с собеседований','Сравнивать предложения по задачам, формату и доходу'],
+ 'Английский':['Повторить слова из прошлой работы','Разобрать одну грамматическую конструкцию','Перевести фразы и составить короткий диалог','Прочитать фрагмент документации с переводчиком','Вернуться к ошибкам из разбора']
+}
 function showStudy(){
- let tabs=$('subjects'),assigned=$('assigned')
- tabs.replaceChildren();assigned.replaceChildren()
- let current=active?topic(active):'Дневник'
- for(let name of ['Дневник',...new Set(lessons.map(topic))]){
- let b=button(name,()=>run(()=>choose(name==='Дневник'?null:lessons.find(t=>topic(t)===name&&t.state==='open')||lessons.find(t=>topic(t)===name))))
- b.setAttribute('aria-pressed',String(name===current));tabs.append(b)}
- $('daily').hidden=!!active;$('study').hidden=!active
+ navigation()
+ let assigned=$('assigned')
+ assigned.replaceChildren()
+ let current=active?topic(active):'Сегодня'
  let refs=(day.body.match(/^Занятия:.*$/m)||[''])[0].match(/#\d+/g)||[]
  if(!refs.length)for(let [name,re] of [['Английский',/английск/i],['SQL',/SQL/i]]){
-let t=lessons.filter(x=>topic(x)===name).at(-1)
+let t=latestLesson(name)
 if(t&&re.test(day.body))refs.push('#'+t.number)}
+refs=[...new Set(refs)]
 if(refs.length)assigned.append(el('b','Занятия дня'))
  for(let ref of refs){let t=lessons.find(x=>'#'+x.number===ref);if(t)assigned.append(button(topic(t)+' →',()=>run(()=>choose(t))))}
  paint()
- $('taskTag').hidden=$('checkArea').hidden=$('theory').hidden=!training()
- $('lessonList').hidden=training()
- if(training())$('theory').append($('lesson'))
- else $('theory').after($('lesson'))
+ if(latestLesson('Здоровье')&&!refs.includes('#'+latestLesson('Здоровье').number))assigned.append(button('Здоровье',()=>openLesson(latestLesson('Здоровье'))))
+ if(new Date(iso(day)).getUTCDay()===0)for(const name of ['Финансы','Моё развитие']){
+ const t=latestLesson(name);if(t&&!refs.includes('#'+t.number))assigned.append(button(name,()=>openLesson(t)))
+ }
+ $('checkArea').hidden=!training()
  if(!active)return
+ $('lessonList').hidden=training()||lessons.filter(t=>topic(t)===current).length<2
+ if($('manual').dataset.lesson!==String(active.number)){
+ $('manual').dataset.lesson=active.number;$('manual').open=!training()
+ $('attempts').parentElement.open=false
+ const steps=plans[groupOf(current)]||[]
+ $('plan').hidden=!steps.length;$('plan').open=false
+ $('steps').replaceChildren(...steps.map(step=>el('li',step)))
+ }
+ $('reviewTitle').textContent='Попытки и разборы · '+active.logs.length
+ $('lesson').hidden=!!training()
  $('topic').textContent=current
  $('lessonList').replaceChildren(...lessons.filter(t=>topic(t)===current).map(t=>new Option((t.state==='closed'?'✓ ':'')+t.title.split(' | ').slice(1).join(' | '),t.number,false,t===active)))
  $('lesson').textContent=current==='SQL'?active.body.replace('Запросы здесь не выполняются.','Проверь результат в учебной базе.'):active.body
@@ -412,6 +594,7 @@ $('settings').querySelector('summary').textContent=day?'Подключение �
 $('help').textContent='Изменения сохраняются в GitHub. Нажми «Обновить», чтобы увидеть свежие отметки.'
 $('connect').querySelector('button').disabled=busy
 if(!day)return
+$('filter').textContent=only?'Все пункты':'Только открытые'
 showStudy()
 $('dates').replaceChildren(...days.map(d=>new Option(iso(d).split('-').reverse().join('.'),d.number,false,d===day)))
 $('issue').href='https://github.com/'+repo+'/issues/'+day.number
@@ -428,16 +611,28 @@ let checked=m[1]!==' ';count++;if(checked)done++
 if(!groups.has(group))groups.set(group,[])
 groups.get(group).push({i,checked,name:m[2]})
 })
+const remaining=[...groups.values()].map(items=>items.filter(t=>!t.checked))
+const priorities=remaining.map(items=>items.shift()).filter(Boolean).concat(remaining.flat()).slice(0,3)
+$('priorities').hidden=!priorities.length
+$('next').replaceChildren(...priorities.map(t=>el('li',t.name)))
 for(let [name,items] of groups){
-let s=el('section',''),h=el('div','');h.className='row';h.append(el('h2',name),el('small',items.filter(t=>t.checked).length+' / '+items.length));s.append(h)
+let bundles=new Map(),s=el('section',''),h=el('div','');h.className='row';h.append(el('h2',name),el('small',items.filter(t=>t.checked).length+' / '+items.length));s.append(h)
 for(let t of items){if(only&&t.checked)continue
-let label=el('label',''),box=el('input','');box.type='checkbox';box.checked=t.checked;box.onchange=()=>run(()=>toggle(t));label.append(box,el('span',t.name));s.append(label)}
+let label=el('label',''),box=el('input','');box.type='checkbox';box.checked=t.checked;box.onchange=()=>run(()=>toggle(t));label.append(box,el('span',t.name));let key=bundle(name,t)
+if(!key||items.filter(x=>bundle(name,x)===key).length<2){s.append(label);continue}
+if(!bundles.has(key)){
+ const children=items.filter(x=>bundle(name,x)===key),details=el('details','')
+ details.append(el('summary',key+' · '+children.filter(x=>x.checked).length+' / '+children.length))
+ details.open=children.some(x=>!x.checked)
+ bundles.set(key,details);s.append(details)
+}
+bundles.get(key).append(label)}
 if(s.children.length>1)main.append(s)}
 if(!main.children.length)main.append(el('p',count?'Все пункты выполнены':'В карточке нет чек-листа'))
 let pct=count?Math.round(done/count*100):0
 $('score').textContent=done+' из '+count;$('percent').textContent=pct+'%';document.querySelector('.ring').style.setProperty('--v',pct+'%')
 let logs=day.logs||[]
-$('events').replaceChildren(...logs.map(l=>el('p',l)))
+$('events').replaceChildren(...logs.map(l=>el('p',readable(l))))
 if(!logs.length)$('events').append(el('p','Записей пока нет'))
 document.querySelectorAll('button,input,select,textarea').forEach(e=>e.disabled=busy)
 }
@@ -453,7 +648,7 @@ if(d.number===3&&topic(d)==='SQL'){
 }
 d.logs=a.reverse().map(c=>c.user.login+' · '+new Date(c.created_at).toLocaleString('ru',{timeZone:'Europe/Moscow'})+' · '+c.body)}
 async function sync(latest){let records=await all('?state=all&');let list=records.filter(d=>!d.pull_request&&/^\[День\] \d{4}-\d\d-\d\d/.test(d.title)).sort((a,b)=>iso(b).localeCompare(iso(a)));if(!list.length)throw Error('Карточки не найдены')
-let selected=(!latest&&list.find(d=>d.number===day.number))||list[0];await history(selected);days=list;day=selected
+let selected=(!latest&&list.find(d=>d.number===day.number))||list.find(d=>iso(d)===moscow())||list[0];await history(selected);days=list;day=selected
 lessons=records.filter(t=>!t.pull_request&&t.title.startsWith('[Занятие] ')&&t.title.includes(' | ')).sort((a,b)=>b.number-a.number)
 if(active)await choose(lessons.find(t=>t.number===active.number))}
 async function log(text){
@@ -464,11 +659,11 @@ if(token){let path='/'+day.number,now=await api(path);if(now.body!==day.body){da
 await api(path,'PATCH',{body})}
 day.body=body;try{await log(msg)}catch(e){throw Error('Не удалось сохранить журнал. Проверь отметку. '+e.message)}}
 $('connect').onsubmit=e=>{e.preventDefault();const v=$('key').value.trim();$('key').value='';if(v)run(()=>login(v,$('remember').checked?'save':'once'))}
-$('dates').onchange=e=>{let d=days.find(x=>x.number==e.target.value);run(async()=>{if(token)await history(d);day=d})}
+$('dates').onchange=e=>{let d=days.find(x=>x.number==e.target.value);selectDay(d)}
 $('filter').onclick=()=>{only=!only;$('filter').textContent=only?'Все пункты':'Только открытые';render()}
-$('refresh').onclick=()=>token?run(()=>sync(true)):location.reload()
+$('refresh').onclick=()=>token?run(()=>sync(false)):location.reload()
 $('note').onsubmit=e=>{e.preventDefault();let input=e.target.querySelector('input');if(input.value.trim())run(async()=>{await log(input.value.trim());input.value=''})}
-document.addEventListener('visibilitychange',()=>{if(token&&day&&!active&&!document.hidden&&!busy&&!$('note').querySelector('input').value)run(()=>sync(day===days[0]))})
+document.addEventListener('visibilitychange',()=>{if(token&&day&&!active&&!document.hidden&&!busy&&!$('note').querySelector('input').value)run(()=>sync(false))})
 render()
 if(!$('connect').hidden)run(restore)
 </script></html>
