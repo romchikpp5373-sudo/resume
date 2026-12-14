@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Q6hT/ahch5C267kMcxWUPUta+oNtUWusI9XtmS8gROw='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
+<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-g1fq6oN+0b0tf0ZSIifb7JForRmC9RfhPyuQjTfaKAI='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><style>:root{color-scheme:dark;--bg:#0c1017;--card:#151c26;--sub:#1d2734;--line:#2c3849;--dim:#a8b6c8;--green:#69e4bd;--gap:clamp(12px,1.25vw,24px);--pad:clamp(16px,1.6vw,32px);font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:#eaf1fa;scrollbar-color:#46566c var(--bg)}
 *{box-sizing:border-box}body{margin:0;width:100%;padding:0 var(--pad) var(--pad);min-height:100dvh} [hidden]{display:none!important}
 h1,h2,p{margin:0}h1{font-size:clamp(26px,2.4vw,48px);letter-spacing:-.04em;line-height:1.15;margin:10px 0}h1:first-letter{text-transform:uppercase}h2,b{font-size:1.17rem;line-height:1.35;letter-spacing:-.022em}
@@ -90,8 +90,8 @@ button,select{padding:9px;font-size:13px}nav a{margin-left:0}input,textarea{font
 <details open id="settings"><summary>Подключить дневник</summary>
 <p>Задачи, отметки и журнал загружаются из закрытого репозитория GitHub. <b id="repo"></b></p>
 <p>Создай <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">ключ доступа GitHub →</a> на короткий срок. В Only select repositories выбери только свой дневник, в Permissions укажи Issues → Read and write. Для просмотра достаточно Read.</p>
-<form id="connect"><input type=password id="key" autocomplete=off placeholder="Ключ доступа GitHub" required><p><button class=dark>Открыть дневник →</button> <button type=button id="logout">Выйти</button></p></form>
-<small>Ключ остаётся в памяти вкладки до выхода или перезагрузки. Запросы отправляются только на api.github.com. Не пересылай ключ другим людям.</small></details>
+<form id="connect"><input type=password id="key" autocomplete=off placeholder="Ключ доступа GitHub" required><label><input id="remember" type="checkbox">Запомнить на этом устройстве</label><small id="sessionInfo" role="status"></small><p><button class=dark>Открыть дневник →</button> <button type=button id="logout">Выйти</button></p></form>
+<small>Включай автовход только на личном устройстве. Зашифрованный ключ хранится в этом браузере. Любой, кто откроет дневник в этом профиле, получит доступ. «Выйти» удаляет сохранённый ключ. Без галочки вход действует до перезагрузки. Запросы отправляются только на api.github.com. Не пересылай ключ другим людям.</small></details>
 <p id="notice" role=status></p>
 <div hidden id="board"><div id="subjects"></div>
 <div hidden id="study">
@@ -141,7 +141,77 @@ button,select{padding:9px;font-size:13px}nav a{margin-left:0}input,textarea{font
 const $=id=>document.getElementById(id)
 const repo=location.hash.slice(1),base='https://api.github.com/repos/'+repo+'/issues'
 let days=[],day,token='',only=false,busy=false
-$('logout').onclick=()=>location.reload()
+let remembered=false, expiry='',authenticating=false
+const scope='progress:v1:'+repo, context=new TextEncoder().encode(scope)
+const channel=typeof BroadcastChannel==='function'?new BroadcastChannel(scope):null
+if(channel)channel.onmessage=e=>{if(e.data==='logout')location.reload()}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+addEventListener('hashchange',()=>location.reload())
+function vault(action,value){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('progress-auth-v1',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('accounts')
+  req.onerror=req.onblocked=()=>reject(Error('Хранилище браузера недоступно.'))
+  req.onsuccess=()=>{
+   const db=req.result
+   const tx=db.transaction('accounts',action==='get'?'readonly':'readwrite')
+   tx.onabort=()=>{db.close();reject(Error('Браузер отклонил сохранение.'))}
+   try{
+    const accounts=tx.objectStore('accounts')
+    const op=action==='put'?accounts.put(value,scope):accounts[action](scope)
+    tx.oncomplete=()=>{db.close();resolve(op.result)}
+   }catch(e){db.close();reject(e)}
+  }
+ })
+}
+async function persist(){
+ const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:context},key,new TextEncoder().encode(token))
+ await vault('put',{key,iv,data})
+ remembered=true
+}
+async function forget(){
+ await vault('delete')
+ remembered=false
+ $('remember').checked=false
+}
+$('logout').onclick=async()=>{
+ try{if(remembered)await forget();channel?.postMessage('logout');location.reload()}
+ catch{$('notice').textContent='Не удалось удалить ключ. Очисти данные сайта в браузере.'}
+}
+async function login(value,mode){
+ const prev=token,oldExpiry=expiry
+ token=value;expiry='';authenticating=true
+ try{await sync(true)}
+ catch(e){
+  token=prev;expiry=oldExpiry
+  if(mode==='restore'&&e.status===401)await forget()
+  if(mode==='restore'&&e.status!==401)throw Error('Автовход не удался. Ключ сохранён. Обнови страницу для повтора. '+e.message)
+  throw e
+ }finally{authenticating=false}
+ if(mode!=='restore'){
+  try{
+   if(remembered)await forget()
+   if(mode==='save')await persist()
+  }catch{
+   $('notice').textContent='Вход выполнен, но настройку автовхода сохранить не удалось. Проверь настройки хранилища браузера.'
+  }
+ }
+ $('remember').checked=remembered
+ $('settings').open=false
+}
+async function restore(){
+ let record
+ try{record=await vault('get')}catch{$('remember').disabled=true;return}
+ if(!record)return
+ remembered=true;$('remember').checked=true
+ let value
+ try{value=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv,additionalData:context},record.key,record.data))}
+ catch{await forget();throw Error('Сохранённый ключ недоступен. Введи его заново.')}
+ await login(value,'restore')
+}
+
 if(!/^[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+$/.test(repo)){
  $('notice').textContent='Открой личную ссылку с адресом репозитория после #.';$('connect').hidden=true
 }else{
@@ -152,6 +222,15 @@ const stamp=()=>new Date().toLocaleString('ru',{timeZone:'Europe/Moscow'}),iso=d
 function el(tag,txt){let e=document.createElement(tag);e.textContent=txt;return e}
 async function api(path,method='GET',obj){
 let r=await fetch(base+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},cache:'no-store',redirect:'error',body:obj?JSON.stringify(obj):undefined})
+if(r.status===401){
+ if(!authenticating){
+  if(remembered)await forget()
+  token='';expiry='';$('settings').open=true
+ }
+ throw Object.assign(Error('GitHub отклонил ключ (401). Проверь срок действия или введи новый ключ.'),{status:401})
+}
+const until=Date.parse(r.headers.get('github-authentication-token-expiration')||'')
+if(r.ok&&Number.isFinite(until))expiry=new Date(until).toLocaleString('ru',{timeZone:'Europe/Moscow'})
 if(!r.ok)throw Error('GitHub · '+r.status+'. Проверь доступ к репозиторию и права Issues.');return r.json()}
 async function all(path){let list=[];for(let i=1;;i++){let page=await api(path+'per_page=100&page='+i);list.push(...page);if(page.length<100)return list}}
 
@@ -326,7 +405,9 @@ function render(){
 
 $('board').hidden=!day
 $('state').textContent=busy?'Обновление…':day?'● GitHub':'Закрытый дневник'
-$('logout').hidden=!day
+$('logout').hidden=!day&&!remembered
+$('sessionInfo').textContent=(remembered?'Автовход включён. ':day?'Вход до перезагрузки. ':'')+(expiry?'Срок ключа до '+expiry+' МСК.':'')
+$('key').disabled=$('remember').disabled=busy
 $('settings').querySelector('summary').textContent=day?'Подключение и выход':'Подключить дневник'
 $('help').textContent='Изменения сохраняются в GitHub. Нажми «Обновить», чтобы увидеть свежие отметки.'
 $('connect').querySelector('button').disabled=busy
@@ -382,11 +463,12 @@ lines[t.i]=lines[t.i].replace(/\[[ xX]\]/,t.checked?'[ ]':'[x]');let body=lines.
 if(token){let path='/'+day.number,now=await api(path);if(now.body!==day.body){day.body=now.body;throw Error('Карточку изменили. Проверь обновлённые отметки и повтори действие.')}
 await api(path,'PATCH',{body})}
 day.body=body;try{await log(msg)}catch(e){throw Error('Не удалось сохранить журнал. Проверь отметку. '+e.message)}}
-$('connect').onsubmit=e=>{e.preventDefault();run(async()=>{let prev=token;token=$('key').value.trim();$('key').value='';try{await sync(true);$('settings').open=false}catch(e){token=prev;throw e}})}
+$('connect').onsubmit=e=>{e.preventDefault();const v=$('key').value.trim();$('key').value='';if(v)run(()=>login(v,$('remember').checked?'save':'once'))}
 $('dates').onchange=e=>{let d=days.find(x=>x.number==e.target.value);run(async()=>{if(token)await history(d);day=d})}
 $('filter').onclick=()=>{only=!only;$('filter').textContent=only?'Все пункты':'Только открытые';render()}
 $('refresh').onclick=()=>token?run(()=>sync(true)):location.reload()
 $('note').onsubmit=e=>{e.preventDefault();let input=e.target.querySelector('input');if(input.value.trim())run(async()=>{await log(input.value.trim());input.value=''})}
 document.addEventListener('visibilitychange',()=>{if(token&&day&&!active&&!document.hidden&&!busy&&!$('note').querySelector('input').value)run(()=>sync(day===days[0]))})
 render()
+if(!$('connect').hidden)run(restore)
 </script></html>
