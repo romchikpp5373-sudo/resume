@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5t8kcXtJv5GPR+mwmxIySPg/tLn+64G2zu58ArXxgtQ='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
+<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7t4nsAmK97MA1PUWobyIYAm/JlUaJA/XfvrUJBgpqdM='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><style>:root{color-scheme:dark;--bg:#0c1017;--card:#151c26;--sub:#1d2734;--line:#2c3849;--dim:#a8b6c8;--green:#69e4bd;--gap:clamp(12px,1.25vw,24px);--pad:clamp(16px,1.6vw,32px);font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:#eaf1fa;scrollbar-color:#46566c var(--bg)}
 *{box-sizing:border-box}body{margin:0;width:100%;padding:0 var(--pad) var(--pad);min-height:100dvh} [hidden]{display:none!important}
 h1,h2,p{margin:0}h1{font-size:clamp(26px,2.4vw,48px);letter-spacing:-.04em;line-height:1.15;margin:10px 0}h1:first-letter{text-transform:uppercase}h2,b{font-size:1.17rem;line-height:1.35;letter-spacing:-.022em}
@@ -100,6 +100,10 @@ button,select{padding:9px;font-size:13px}nav a{margin-left:0}input,textarea{font
 #daily nav details{padding:9px 13px}#syntax{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--green)}
 #overview nav{margin-bottom:18px}
 @media(max-width:740px){#sub{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr))}#sub button{padding:9px 0;font-size:12px}#subjects button:nth-child(4),#subjects button:nth-child(5){grid-column:span 3}#subjects{grid-template-columns:repeat(6,1fr)}#subjects button{grid-column:span 2}}
+#pgHelp pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0c121a;padding:12px;border-radius:8px;line-height:1.55}
+#pgHelp code,#pgHelp pre,#terminator code{color:var(--green)}
+#pgHelp summary{overflow-wrap:anywhere}
+#terminator{margin:10px 0;font-size:14px;color:#c9d8e6}
 </style>
 <header><b><svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" aria-hidden="true"><path d="M5 18v-4m7 4V9m7 9V4"/></svg>Мой прогресс</b><span id="state">Закрытый дневник</span></header>
 <details open id="settings"><summary>Подключить дневник</summary>
@@ -118,6 +122,70 @@ button,select{padding:9px;font-size:13px}nav a{margin-left:0}input,textarea{font
 <h2 id="taskTitle"></h2><p id="question"></p>
 <details id="theory"><summary>Правило и пример</summary><p id="rule"></p><small>Пример на другой таблице</small><pre id="syntax"></pre></details></div>
 <select aria-label="Выбрать занятие"  id="lessonList"></select>
+<details id="pgHelp">
+<summary>Памятка для работы · PostgreSQL и DBeaver</summary>
+<details open><summary>01 · Где ставить точку с запятой</summary>
+<p>Завершай каждую команду символом <code>;</code>. Перенос строки команду не завершает. Между <code>SELECT</code>, <code>FROM</code> и <code>WHERE</code> точка с запятой разорвёт один запрос на части.</p>
+<pre>SELECT title, price
+FROM books
+WHERE price &lt; 500;  -- конец первой команды
+
+SELECT COUNT(*)
+FROM books;        -- конец второй</pre>
+<p>В скрипте разделяй команды. Стандартный разделитель в DBeaver — <code>;</code>. Когда клиент отправляет одну команду целиком, PostgreSQL допускает отсутствие последнего разделителя. В тренажёре за это сохраняется зачёт.</p>
+<small>Примеры используют условную таблицу книг. В учебной базе есть только clients и orders.</small></details>
+<details><summary>02 · Стиль кода и запятые</summary>
+<p>Следуй стилю команды. Для практики пиши ключевые слова заглавными, имена полей и таблиц строчными. Каждый основной раздел начинай с новой строки. Регистр ключевых слов и переносы обычно влияют только на удобство чтения.</p>
+<p>Между столбцами нужна запятая. После последнего столбца перед <code>FROM</code> её ставить нельзя. Пропущенная запятая может тихо изменить смысл.</p>
+<pre>SELECT title price FROM books;
+-- Один столбец title с именем price
+
+SELECT title, price FROM books;
+-- Два столбца</pre>
+<p>В отчётах перечисляй нужные поля явно. Тогда добавление нового поля в таблицу не изменит состав результата. В комментарии после <code>--</code> объясняй причину выбора условия.</p></details>
+<details><summary>03 · Кавычки, числа и NULL</summary>
+<p>Одинарные кавычки нужны для текста. Двойные сохраняют точное имя объекта, включая регистр. Числа пиши без кавычек, дробную часть отделяй точкой.</p>
+<pre>SELECT title AS "Книга"
+FROM books
+WHERE genre = 'Роман'
+  AND price &lt; 499.90;</pre>
+<p><code>NULL</code> означает отсутствие значения. Условие <code>price = NULL</code> не найдёт такие строки. Используй <code>price IS NULL</code> или <code>price IS NOT NULL</code>. Ноль и пустая строка — отдельные значения.</p></details>
+<details><summary>04 · Как не потерять строки при отборе</summary>
+<p><code>AND</code> выполняется раньше <code>OR</code>. Ставь скобки, чтобы ограничение по цене относилось к обоим жанрам.</p>
+<pre>WHERE (genre = 'Роман' OR genre = 'Драма')
+  AND price &lt; 500</pre>
+<p>Это фрагмент запроса. Для времени используй интервал от начала дня включительно до начала следующего дня исключительно. Так попадут и записи с долями секунды. Сверь часовой пояс отчёта.</p>
+<pre>WHERE created_at &gt;= '2026-01-01'
+  AND created_at &lt;  '2026-01-02'</pre></details>
+<details><summary>05 · Сортировка и проверка результата</summary>
+<p>Без <code>ORDER BY</code> порядок не гарантирован. Для устойчивой выборки с <code>LIMIT</code> добавь уникальное поле при совпадении цен.</p>
+<pre>SELECT id, title, price
+FROM books
+ORDER BY price DESC NULLS LAST, id ASC
+LIMIT 5;</pre>
+<p>До запуска прикинь, сколько строк ожидаешь. После запуска проверь несколько строк вручную, включая граничные значения. Если результат пустой, добавляй условия по одному на небольшом тестовом наборе.</p></details>
+<details><summary>06 · Итоги, доли и деньги</summary>
+<p><code>WHERE</code> отбирает строки до группировки, <code>HAVING</code> фильтрует готовые группы. <code>COUNT(*)</code> считает строки, <code>COUNT(price)</code> пропускает строки без цены.</p>
+<pre>SELECT genre, COUNT(*) AS book_count
+FROM books
+WHERE price IS NOT NULL
+GROUP BY genre
+HAVING COUNT(*) &gt; 2;</pre>
+<p>В PostgreSQL <code>5 / 2</code> даёт 2, а <code>5.0 / 2</code> даёт 2,5. Для денег используй точные значения <code>numeric</code> или целые единицы вроде копеек. Уточни валюту, единицы и момент округления.</p></details>
+<details id="joinSafety" hidden><summary>Связи таблиц · как не завысить сумму</summary>
+<p>У одного заказа может быть несколько позиций. После JOIN сумма заказа повторится в каждой позиции. Проверь число строк и уникальных заказов до и после соединения. Если нужен итог по заказам, сначала собери позиции до одной строки на заказ.</p>
+<p>Условие по правой таблице в <code>WHERE</code> может убрать строки без совпадений после <code>LEFT JOIN</code>. Если нужно сохранить все строки слева, проверь, должно ли условие входить в <code>ON</code>.</p></details>
+<details><summary>07 · Перед запуском в DBeaver</summary>
+<p>Проверь сервер, базу, схему и пользователя. Для обучения выбирай тестовую базу, для просмотра рабочих данных — подключение только для чтения. Подключение можно сверить запросом.</p>
+<pre>SELECT current_database(),
+       current_schema(),
+       current_user;</pre>
+<p>В стандартной раскладке DBeaver <code>Ctrl + Enter</code> запускает выделенный текст или текущую команду. Если выделить только часть до <code>WHERE</code>, фильтр не выполнится. Проверь выделение и отличай запуск команды от запуска всего скрипта.</p>
+<p>В тренажёре кнопка «Проверить и сохранить» берёт весь редактор. Оставляй там один запрос. Не вставляй в дневник рабочие пароли, данные клиентов и выгрузки из компании.</p></details>
+<details><summary>08 · Перед изменением рабочих данных</summary>
+<p>Без <code>WHERE</code> команды <code>UPDATE</code> и <code>DELETE</code> могут затронуть все строки таблицы. Сначала выполни обычный <code>SELECT</code> с тем же условием, сверь идентификаторы и количество строк с заявкой. Если что-то расходится, остановись и уточни задачу.</p>
+<p>Меняй данные только с разрешения и по регламенту команды. Проверь режим Auto-commit. При автоматической фиксации успешная команда может сразу сохраниться, и последующий <code>ROLLBACK</code> её не отменит. В ручном режиме сверяй результат до <code>COMMIT</code>. Не оставляй транзакцию открытой надолго.</p></details>
+</details>
 <div id="map" hidden>
 <h2>Кто сделал заказ?</h2>
 <p>Нажми на имя клиента или номер заказа. Мятным цветом выделятся совпадающие номера клиентов.</p>
@@ -138,6 +206,7 @@ button,select{padding:9px;font-size:13px}nav a{margin-left:0}input,textarea{font
 <div hidden id="lab">
 <div id="schema">clients.id = orders.client_id</div>
 <div class="tools"><button id="execute" class="dark">Выполнить · Ctrl+Enter</button><button id="script">Весь скрипт</button><button id="suggest">Подсказки</button><button id="example">Вставить пример</button><details><summary>Настройки</summary><button id="restore">Сброс базы</button></details></div>
+<p id="terminator">Завершай запрос точкой с запятой <code>;</code> после последней части команды. <button type="button" id="showRules">Правила SQL</button></p>
 <div id="cm"></div><div id="dbstate" role="status">Загрузка редактора…</div><div id="output"></div>
 <details><summary>История запусков</summary><select id="runs" aria-label="История SQL"><option>Вставить из истории вкладки</option></select></details></div>
 <p class="muted" hidden id="tips">Выполняется выделение или запрос под курсором. Разделяй команды точкой с запятой. Ctrl+Space — подсказки. База и история запусков живут до перезагрузки. На проверку отправляется весь текст редактора. Объяснения пиши после --.</p>
@@ -509,11 +578,16 @@ const guide=[
  [44,'Подзапрос в скобках даёт значение для сравнения. NOT EXISTS проверяет отсутствие строк. WITH позволяет назвать промежуточный результат.','SELECT title FROM books WHERE price < (SELECT AVG(price) FROM books)'],
  [50,'OVER задаёт окно. PARTITION BY делит строки на группы, ORDER BY задаёт порядок. ROW_NUMBER нумерует, LAG берёт предыдущее значение, DENSE_RANK даёт ранг без пропусков. SUM с OVER считает итог по окну.','SELECT title, ROW_NUMBER() OVER (PARTITION BY genre ORDER BY price, id) FROM books']
 ]
+$('showRules').onclick=()=>{
+ $('pgHelp').open=true
+ $('pgHelp').querySelector('summary').focus()
+ $('pgHelp').scrollIntoView({block:'start'})
+}
 function explainTask(){
  const [,rule,example]=guide.find(([end])=>num<=end)
  $('rule').textContent=rule
  $('syntax').textContent=example+';'
- $('joins').hidden=$('schema').hidden=num<31
+ $('joinSafety').hidden=$('joins').hidden=$('schema').hidden=num<31
 }
 function bundle(name,t){
  if(/взвес|обхват|передать показатели|измерить вес/i.test(t.name))return 'Утренние показатели'
@@ -560,7 +634,7 @@ if(refs.length)assigned.append(el('b','Занятия дня'))
  $('lessonList').replaceChildren(...lessons.filter(t=>topic(t)===current).map(t=>new Option((t.state==='closed'?'✓ ':'')+t.title.split(' | ').slice(1).join(' | '),t.number,false,t===active)))
  $('lesson').textContent=current==='SQL'?active.body.replace('Запросы здесь не выполняются.','Проверь результат в учебной базе.'):active.body
 let sqlMode=current==='SQL'
-$('map').hidden=!sqlMode
+$('pgHelp').hidden=$('map').hidden=!sqlMode
 if(sqlMode)$('lesson').textContent=$('lesson').textContent.replace(/clients\(id, name\)[\s\S]*?14 +2 +400 +paid\s*/,'').replace('20 минут · Вымышленные данные','20 минут · Вымышленные данные')
 $('tips').hidden=$('lab').hidden=!sqlMode
 $('answer').hidden=sqlMode
