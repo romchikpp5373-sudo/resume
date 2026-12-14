@@ -1,0 +1,50 @@
+select id,client_id,litres,status from orders
+select c.id from clients c
+select name as company from clients order by id desc
+select o.id,o.litres from orders as o
+select status,client_id,id from orders order by id
+select id from orders where client_id in (1)
+select id,litres from orders where 'new'=status
+select id,litres from orders where not litres<=300
+select id from orders where litres<401
+select id,status from orders where not status='paid'
+select id,litres from orders order by 2 desc,1
+select id,litres from orders order by 2 desc,1 fetch first 2 rows only
+select id,litres from orders where 400<=litres and 'paid'=status order by 2 desc,1
+select id from orders where not (status<>'new' and litres>=250)
+select id,litres from orders where litres>=200 and litres<=400
+select id,status from orders where id=11 or id=12 or id=14
+select name from clients where name like '%а%' or name like '%А%'
+select status from orders group by status order by 1
+select id,65*litres from orders
+select id,litres from orders order by 2 desc,1 limit 1 offset 1
+select count(id) from orders
+select sum(litres) filter(where status='paid') from orders
+select (select litres from orders order by litres limit 1),(select litres from orders order by litres desc limit 1)
+select round(sum(litres)::numeric/count(*),2) from orders
+select count(*) from (select client_id from orders where status='paid' group by 1) x
+select status,count(id) from orders group by 1
+select client_id,sum(litres) from orders where status in ('paid') group by 1 order by 1
+select client_id,count(id),round(sum(litres)::numeric/count(id),2) from orders group by 1
+select * from (select client_id,sum(litres) s from orders group by 1) x where s>600
+select client_id,count(id),sum(litres) from orders where status='paid' group by 1 having count(id)>1
+select o.id,c.name from clients c,orders o where o.client_id=c.id
+select name,o.id,litres from orders o inner join clients c on o.client_id=c.id and status='paid'
+select name,o.id from orders o right join clients c on o.client_id=c.id
+select id,name from clients where not exists(select 1 from orders where client_id=clients.id)
+select name,(select count(*) from orders where client_id=clients.id) from clients
+select name,coalesce((select sum(litres) from orders where client_id=clients.id),0) from clients
+select name,(select count(*) from orders where client_id=clients.id and status='paid') from clients
+select id,case when litres<400 then 'small' else 'large' end from orders
+select client_id,sum((status='paid')::int),sum((status='new')::int) from orders group by 1
+select client_id,round(avg((status='paid')::int)*100,1) from orders group by 1
+select id,litres from (select *,avg(litres) over() m from orders) a where litres>m
+select id,name from clients except select c.id,name from clients c join orders o on c.id=o.client_id where status='paid'
+select client_id,id,litres from (select *,rank() over(partition by client_id order by litres desc) r from orders) t where r=1
+select client_id,sum(litres) from orders where status='paid' group by 1 order by 2 desc fetch first 1 row with ties
+select client_id,id,rank() over(partition by client_id order by id) from orders
+select client_id,id,(select litres from orders b where b.client_id=a.client_id and b.id<a.id order by id desc limit 1) from orders a
+select client_id,id,(select sum(litres) from orders b where b.client_id=a.client_id and b.id<=a.id) from orders a
+with totals as (select client_id,sum(litres) s from orders group by 1) select *,dense_rank() over(order by s desc) from totals
+select c.id,coalesce(sum(litres),0),round(coalesce(sum(litres),0)*100.0/(select sum(litres) from orders where status='paid'),2) from clients c left join orders o on c.id=o.client_id and status='paid' group by c.id
+select c.id,c.name,count(o.id),sum(case when status='paid' then litres else 0 end),max(case when status='paid' then o.id end),dense_rank() over(order by sum(case when status='paid' then litres else 0 end) desc) from clients c left join orders o on o.client_id=c.id group by c.id,c.name order by 6,1

@@ -1,11 +1,13 @@
 import {PGlite} from '@electric-sql/pglite'
-import tasks from './tasks.json'
+import tasks from './tasks.json' with {type:'json'}
 const init=`CREATE TABLE clients(id integer PRIMARY KEY,name text NOT NULL);
 CREATE TABLE orders(id integer PRIMARY KEY,client_id integer REFERENCES clients(id),litres integer,status text);
 INSERT INTO clients VALUES(1,'Маяк'),(2,'Волга'),(3,'Луч');
 INSERT INTO orders VALUES(11,1,500,'paid'),(12,2,300,'new'),(13,1,200,'paid'),(14,2,400,'paid');`
 const extra=`INSERT INTO clients VALUES(4,'Альфа'),(5,'Бор'),(6,'Мир');
-INSERT INTO orders VALUES(15,4,400,'new'),(16,2,600,'paid'),(17,4,200,'new'),(18,1,500,'paid'),(19,5,300,'cancelled'),(20,2,100,'paid'),(21,5,650,'new'),(22,4,150,'new');`
+INSERT INTO orders VALUES(15,4,400,'new'),(16,2,600,'paid'),(17,4,200,'new'),(18,1,500,'paid'),(19,5,300,'cancelled'),(20,2,100,'paid'),(21,5,650,'new'),(22,4,150,'new');
+INSERT INTO clients VALUES(7,'Аист'),(8,'Кедр'),(9,'Порт'),(10,'Мост');
+INSERT INTO orders VALUES(23,7,1500,'paid'),(24,8,1500,'paid'),(25,9,250,'paid'),(26,9,350,'paid'),(27,10,450,'cancelled');`
 function canon(r,ordered){
  const a=r.rows.map(row=>JSON.stringify(row.map(x=>typeof x==='bigint'?Number(x):typeof x==='string'&&/^-?\d+(\.\d+)?$/.test(x)?Number(x):x)))
  return JSON.stringify(ordered?a:a.sort())
@@ -24,7 +26,8 @@ async function check(db,n,q){
  }
  return ''
 }
-onmessage=async({data:{n,q}})=>{
+export {check,init,tasks}
+if(typeof self!=='undefined')self.onmessage=async({data:{n,q}})=>{
  try{
  const db=new PGlite()
  await db.exec(init)
