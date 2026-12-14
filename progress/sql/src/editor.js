@@ -1,3 +1,4 @@
+import {oneDark} from '@codemirror/theme-one-dark'
 import {EditorView,basicSetup} from 'codemirror'
 import {sql,PostgreSQL} from '@codemirror/lang-sql'
 import {syntaxTree} from '@codemirror/language'
@@ -8,7 +9,7 @@ const get=id=>document.getElementById(id)
 const schema={clients:['id','name'],orders:['id','client_id','litres','status']}
 const out=get('output'),status=get('dbstate'),runs=[]
 let worker,timer,ready=false,working=false,query='',last=''
-const editor=new EditorView({parent:get('cm'),doc:get('answer').value,extensions:[keymap.of([{key:'Mod-Enter',run:()=>{execute();return true}}]),basicSetup,sql({dialect:PostgreSQL,schema,upperCaseKeywords:true}),keymap.of([indentWithTab]),EditorView.updateListener.of(u=>{if(u.docChanged)get('answer').value=u.state.doc.toString()})]})
+const editor=new EditorView({parent:get('cm'),doc:get('answer').value,extensions:[oneDark,keymap.of([{key:'Mod-Enter',run:()=>{execute();return true}}]),basicSetup,sql({dialect:PostgreSQL,schema,upperCaseKeywords:true}),keymap.of([indentWithTab]),EditorView.updateListener.of(u=>{if(u.docChanged)get('answer').value=u.state.doc.toString()})]})
 function reset(){
  clearTimeout(timer);worker?.terminate();working=false;ready=false;out.replaceChildren();status.textContent='Подключение к учебной базе…'
  worker=new Worker(new URL('./worker.js',import.meta.url),{type:'module'})
