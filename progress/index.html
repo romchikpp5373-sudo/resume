@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rZ7ATfowMtFYnH4GjBbhSnTvB34CV06CYAxSAApsDZo='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
+<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-poaIXOukvrJSVnbZCfzwnJyukMU/5lckHp8ODll2PQ0='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><style>:root{color-scheme:dark;--bg:#0c1017;--card:#151c26;--sub:#1d2734;--line:#2c3849;--dim:#a8b6c8;--green:#69e4bd;--gap:clamp(12px,1.25vw,24px);--pad:clamp(16px,1.6vw,32px);font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:#eaf1fa;scrollbar-color:#46566c var(--bg)}
 *{box-sizing:border-box}body{margin:0;width:100%;padding:0 var(--pad) var(--pad);min-height:100dvh} [hidden]{display:none!important}
 h1,h2,p{margin:0}h1{font-size:clamp(26px,2.4vw,48px);letter-spacing:-.04em;line-height:1.15;margin:10px 0}h1:first-letter{text-transform:uppercase}h2,b{font-size:1.17rem;line-height:1.35;letter-spacing:-.022em}
@@ -104,15 +104,23 @@ button,select{padding:9px;font-size:13px}nav a{margin-left:0}input,textarea{font
 #pgHelp code,#pgHelp pre,#terminator code{color:var(--green)}
 #pgHelp summary{overflow-wrap:anywhere}
 #terminator{margin:10px 0;font-size:14px;color:#c9d8e6}
-#sub .mailLink{border:1px solid #34725e;color:var(--green);margin-left:auto}
-#mail:not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--gap);align-items:start}
+#mailOpen{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));right:var(--pad);z-index:10;background:#153e37;color:#acffdf;border:1px solid #368775;border-radius:24px;padding:12px 18px;box-shadow:0 6px 24px #0006}
+#board{padding-bottom:72px}
+html:has(#mail[open]){overflow:hidden}
+#mail{position:fixed;inset:auto 12px max(12px,env(safe-area-inset-bottom)) auto;margin:0;width:min(490px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;color:inherit;background:var(--card);border:1px solid #397062;box-shadow:0 14px 56px #0009;border-radius:20px;padding:0}
+#mail::backdrop{background:#040b1460}
+#mail section{padding:14px 18px;border:0;border-top:1px solid var(--line);border-radius:0}
+#mail .mailHead{position:sticky;top:0;background:#16332f;margin:0;padding:10px 18px;z-index:1}
+#mailClose{font-size:23px;padding:0;width:38px;height:38px}
+#mailError{color:#ffcb8c;padding:0 18px}#mailError:empty{display:none}
+#hints{padding:12px 14px;margin:12px 0;border-radius:12px;background:#172334;border:1px solid #304762}
+#hints .row{margin:0}#hints p{margin-bottom:4px}#hints pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--green)}
 #mail textarea{display:block;width:100%;margin:16px 0;resize:vertical;min-height:145px}
 #mail .row{margin-bottom:8px}#mailStatus{color:var(--green)}#mailStatus:empty{display:none}
 #mail article{padding:16px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 #mail article p{white-space:pre-wrap}#mail article b{color:#ffcb8c}
 #mail article.answered b{color:var(--green)}
 #mail .reply{border-left:3px solid var(--green);padding:10px 14px;background:#102621;border-radius:4px 12px 12px 4px}
-@media(max-width:740px){#mail:not([hidden]){grid-template-columns:minmax(0,1fr)}#sub .mailLink{grid-column:1/-1;width:100%;font-size:14px}}
 </style>
 <header><b><svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" aria-hidden="true"><path d="M5 18v-4m7 4V9m7 9V4"/></svg>Мой прогресс</b><span id="state">Закрытый дневник</span></header>
 <details open id="settings"><summary>Подключить дневник</summary>
@@ -122,8 +130,11 @@ button,select{padding:9px;font-size:13px}nav a{margin-left:0}input,textarea{font
 <small>Включай автовход только на личном устройстве. Зашифрованный ключ хранится в этом браузере. Любой, кто откроет дневник в этом профиле, получит доступ. «Выйти» удаляет сохранённый ключ. Без галочки вход действует до перезагрузки. Запросы отправляются только на api.github.com. Не пересылай ключ другим людям.</small></details>
 <p id="notice" role=status></p>
 <div hidden id="board"><div id="subjects"></div><nav id="sub"></nav><section id="overview" hidden></section>
-<div id="mail" hidden>
-<section><h2>Для ассистента</h2>
+<button id="mailOpen" hidden aria-haspopup="dialog" aria-controls="mail">Для ассистента</button>
+<dialog id="mail" aria-labelledby="mailTitle">
+<div class="row mailHead"><h2 id="mailTitle">Для ассистента</h2><button id="mailClose" aria-label="Закрыть" autofocus>×</button></div>
+<p role="alert" id="mailError"></p>
+<section>
 <p>Что важно учесть при следующем разборе или в плане на завтра?</p>
 <form id="mailForm">
 <textarea id="mailText" rows="6" required maxlength="6000" aria-label="Сообщение ассистенту" placeholder="Например, завтра у меня только 20 минут. Хочу ещё раз разобрать условия в SQL."></textarea>
@@ -133,7 +144,7 @@ button,select{padding:9px;font-size:13px}nav a{margin-left:0}input,textarea{font
 <small>Сообщения видны участникам закрытого репозитория. Не добавляй ключи, пароли и данные клиентов. Для уточнения напиши ещё одно сообщение.</small>
 </section>
 <section><div class="row"><h2>Переписка</h2><button id="mailRefresh">Обновить</button></div><div id="mailHistory"></div></section>
-</div>
+</dialog>
 <div hidden id="study">
 <section><div class=row><h2 id="topic"></h2><details><summary>Ещё</summary><button id="reloadStudy">Обновить разбор</button><a id="openTask" target="_blank" rel="noreferrer">Карточка GitHub ↗</a></details></div>
 <div hidden id="course">
@@ -141,6 +152,7 @@ button,select{padding:9px;font-size:13px}nav a{margin-left:0}input,textarea{font
 <progress id="bar" max="50" value="0" aria-label="Решено задач"></progress>
 <details id="catalog"><summary>Все 50 заданий</summary><div id="numbers"></div><small>Зелёный цвет означает зачёт. Рамка выделяет текущее задание.</small></details>
 <h2 id="taskTitle"></h2><p id="question"></p>
+<div id="hints"><div class="row"><button id="hintNext">Подсказка 1 из 3</button><button id="hintHide" hidden>Скрыть</button></div><div id="hintBody" aria-live="polite"></div></div>
 <details id="theory"><summary>Правило и пример</summary><p id="rule"></p><small>Пример на другой таблице</small><pre id="syntax"></pre></details></div>
 <select aria-label="Выбрать занятие"  id="lessonList"></select>
 <details id="pgHelp">
@@ -226,7 +238,7 @@ HAVING COUNT(*) &gt; 2;</pre>
 <section><div class=row><h2>Твоя работа</h2></div>
 <div hidden id="lab">
 <div id="schema">clients.id = orders.client_id</div>
-<div class="tools"><button id="execute" class="dark">Выполнить · Ctrl+Enter</button><button id="script">Весь скрипт</button><button id="suggest">Подсказки</button><button id="example">Вставить пример</button><details><summary>Настройки</summary><button id="restore">Сброс базы</button></details></div>
+<div class="tools"><button id="execute" class="dark">Выполнить · Ctrl+Enter</button><button id="script">Весь скрипт</button><button id="suggest">Автодополнение</button><button id="example">Вставить пример</button><details><summary>Настройки</summary><button id="restore">Сброс базы</button></details></div>
 <p id="terminator">Завершай запрос точкой с запятой <code>;</code> после последней части команды. <button type="button" id="showRules">Правила SQL</button></p>
 <div id="cm"></div><div id="dbstate" role="status">Загрузка редактора…</div><div id="output"></div>
 <details><summary>История запусков</summary><select id="runs" aria-label="История SQL"><option>Вставить из истории вкладки</option></select></details></div>
@@ -478,7 +490,31 @@ function tab(parent,name,selected,action){
  b.setAttribute('aria-pressed',String(selected));parent.append(b)
 }
 const mailTitle='[Для ассистента] Сообщения из дневника'
-const mailView='Для ассистента'
+let mailBusy=false
+async function mailAction(fn,sending=false){
+ if(mailBusy)return
+ mailBusy=true
+ $('mailError').textContent=''
+ $('mailRefresh').disabled=$('mailForm').querySelector('button').disabled=true
+ $('mailText').readOnly=sending
+ try{await fn()}catch(err){$('mailError').textContent=err.message}
+ finally{
+  mailBusy=false
+  $('mailRefresh').disabled=$('mailForm').querySelector('button').disabled=false
+  $('mailText').readOnly=false
+ }
+}
+$('mailOpen').onclick=()=>{
+ $('mail').showModal()
+ $('mail').scrollTop=0
+ mailAction(loadMail)
+}
+$('mailClose').onclick=()=>$('mail').close()
+$('mail').onclick=e=>{
+ if(e.target!==$('mail'))return
+ const b=$('mail').getBoundingClientRect()
+ if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('mail').close()
+}
 let mailIssue=null,mailItems=[],unconfirmed=''
 const mailStamp=c=>new Date(c.updated_at||c.created_at).toLocaleString('ru',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'})
 function drawMail(){
@@ -518,12 +554,12 @@ async function loadMail(){
 }
 function mailLength(){$('mailCount').textContent=$('mailText').value.length+' / 6000'}
 $('mailText').oninput=()=>{mailLength();$('mailStatus').textContent=''}
-$('mailRefresh').onclick=()=>run(loadMail)
+$('mailRefresh').onclick=()=>mailAction(loadMail)
 $('mailForm').onsubmit=e=>{
  e.preventDefault()
  const input=$('mailText'),msg=input.value.trim(),status=$('mailStatus')
  if(!msg){status.textContent='Напиши сообщение перед отправкой.';return}
- run(async()=>{
+ mailAction(async()=>{
   status.textContent='Проверяю доступ…'
   const body='[Для ассистента]\n'+msg
   try{
@@ -538,7 +574,7 @@ $('mailForm').onsubmit=e=>{
    input.value='';mailLength()
    status.textContent='Сохранено в дневнике. Ответ появится в переписке после проверки.'
   }catch(err){status.textContent='Сохранение не подтверждено. Обнови переписку перед повтором. Текст оставлен в поле.';throw err}
- })
+ },true)
 }
 function navigation(){
  const tabs=$('subjects'),sub=$('sub'),current=active?groupOf(topic(active)):'Сегодня'
@@ -554,12 +590,6 @@ function navigation(){
  run(async()=>{await choose(null);view=name;if(name==='Статистика')await loadStats()})
  })
  }
- if(mailIssue){
- tab(sub,mailView,!active&&view===mailView,()=>run(async()=>{
- await choose(null);view=mailView;await loadMail()
- }))
- sub.lastChild.className='mailLink'
- }
  }else if(current==='Проекты'){
  for(const name of sections[current]){
  const t=latestLesson(name)
@@ -569,8 +599,8 @@ function navigation(){
  sub.hidden=!sub.childElementCount
  $('daily').hidden=!!active||view!=='Сегодня'
  $('study').hidden=!active
- $('mail').hidden=!!active||view!==mailView
- $('overview').hidden=!!active||view==='Сегодня'||view===mailView
+ $('mailOpen').hidden=!mailIssue
+ $('overview').hidden=!!active||view==='Сегодня'
  if(!$('overview').hidden)overview()
 }
 function tally(d){
@@ -674,7 +704,276 @@ $('showRules').onclick=()=>{
  $('pgHelp').querySelector('summary').focus()
  $('pgHelp').scrollIntoView({block:'start'})
 }
+const hints=[
+ [
+  "Какая таблица хранит заказы? Нужны все её поля.",
+  "Звёздочка после SELECT выбирает все столбцы.",
+  "SELECT … FROM …;"
+ ],
+ [
+  "Где хранится одна строка на клиента?",
+  "После SELECT укажи только первичный ключ клиента.",
+  "SELECT … FROM clients;"
+ ],
+ [
+  "Посмотри, как подписано поле с названием компании.",
+  "В SELECT оставь одно текстовое поле.",
+  "SELECT … FROM clients;"
+ ],
+ [
+  "Нужны номер самого заказа и его объём.",
+  "Перечисли два поля через запятую в нужном порядке.",
+  "SELECT …, … FROM orders;"
+ ],
+ [
+  "Сверь порядок трёх заголовков в условии.",
+  "Порядок столбцов определяет список после SELECT.",
+  "SELECT …, …, … FROM orders;"
+ ],
+ [
+  "Должен ли попасть клиент с номером 0?",
+  "Сравни номер клиента с одним значением через равенство. Выведи номер заказа.",
+  "SELECT … FROM orders WHERE client_id = …;"
+ ],
+ [
+  "Как обозначен новый заказ в таблице?",
+  "В WHERE сравни статус с текстом в одинарных кавычках.",
+  "SELECT …, … FROM orders WHERE status = '…';"
+ ],
+ [
+  "Подойдёт ли ровно 300 литров?",
+  "Используй строгое сравнение по объёму.",
+  "SELECT …, … FROM orders WHERE litres … 300;"
+ ],
+ [
+  "Проверь отдельно случай ровно 400 литров.",
+  "Выбери оператор, который включает верхнюю границу.",
+  "SELECT … FROM orders WHERE litres … 400;"
+ ],
+ [
+  "Нужны и другие статусы, если они появятся.",
+  "Оператор <> исключает одно значение.",
+  "SELECT …, … FROM orders WHERE status <> '…';"
+ ],
+ [
+  "Что поставить первым при равных объёмах?",
+  "ORDER BY принимает несколько полей, у каждого своё направление.",
+  "SELECT … FROM orders ORDER BY litres …, id …;"
+ ],
+ [
+  "Сначала выстрой очередь по объёму. Сколько строк оставить?",
+  "После ORDER BY используй LIMIT. При равенстве сравни номера.",
+  "SELECT … FROM orders ORDER BY … DESC, … ASC LIMIT …;"
+ ],
+ [
+  "Должны ли выполняться оба условия сразу?",
+  "Соедини сравнения через AND, затем отсортируй по двум полям.",
+  "SELECT … FROM orders WHERE … AND … ORDER BY … DESC, … ASC;"
+ ],
+ [
+  "Подойдёт ли маленькая партия, если заказ уже оплачен?",
+  "Достаточно одного совпадения. Используй OR.",
+  "SELECT … FROM orders WHERE … OR …;"
+ ],
+ [
+  "Включаются ли оба края диапазона?",
+  "BETWEEN принимает нижнюю и верхнюю границы через AND.",
+  "SELECT … FROM orders WHERE … BETWEEN … AND …;"
+ ],
+ [
+  "Есть список отдельных номеров. Что делать с пропущенными номерами?",
+  "IN проверяет принадлежность списку в скобках.",
+  "SELECT … FROM orders WHERE … IN (…, …, …);"
+ ],
+ [
+  "Буква может стоять в любой части имени.",
+  "ILIKE игнорирует регистр. Поставь % с обеих сторон кириллической буквы.",
+  "SELECT … FROM clients WHERE … ILIKE '%…%';"
+ ],
+ [
+  "Сколько разных значений встречается в столбце?",
+  "DISTINCT убирает повторы, ORDER BY сортирует.",
+  "SELECT DISTINCT … FROM orders ORDER BY …;"
+ ],
+ [
+  "Как получить стоимость из объёма и цены за литр?",
+  "Умножь поле объёма на цену прямо в списке SELECT.",
+  "SELECT …, … * … AS cost FROM orders;"
+ ],
+ [
+  "Сколько строк нужно пропустить перед второй?",
+  "Сначала отсортируй по объёму и номеру. OFFSET пропускает строки.",
+  "SELECT … FROM orders ORDER BY … DESC, … ASC LIMIT … OFFSET …;"
+ ],
+ [
+  "Нужно одно число по всей таблице.",
+  "COUNT(*) считает все строки без группировки.",
+  "SELECT COUNT(…) FROM …;"
+ ],
+ [
+  "Сначала определи, какие заказы включить в сумму.",
+  "WHERE отбирает строки для SUM.",
+  "SELECT SUM(…) FROM orders WHERE …;"
+ ],
+ [
+  "Нужны обе границы в одной строке.",
+  "Используй MIN и MAX для одного поля.",
+  "SELECT MIN(…), MAX(…) FROM orders;"
+ ],
+ [
+  "На каком этапе округлить результат?",
+  "Сначала AVG, затем ROUND с числом знаков.",
+  "SELECT ROUND(AVG(…), …) FROM orders;"
+ ],
+ [
+  "Один клиент мог заплатить несколько раз.",
+  "После отбора оплат считай разные номера клиентов через COUNT(DISTINCT …).",
+  "SELECT COUNT(DISTINCT …) FROM orders WHERE …;"
+ ],
+ [
+  "Какая группа должна давать одну строку?",
+  "Сгруппируй по статусу и посчитай строки в группе.",
+  "SELECT …, COUNT(*) FROM orders GROUP BY …;"
+ ],
+ [
+  "Какие строки нужно исключить до сложения?",
+  "WHERE идёт перед GROUP BY, сортировка — после.",
+  "SELECT …, SUM(…) FROM orders WHERE … GROUP BY … ORDER BY …;"
+ ],
+ [
+  "Какие два числа нужны для каждого клиента?",
+  "В одной группе посчитай строки и округли среднее.",
+  "SELECT …, COUNT(*), ROUND(AVG(…), …) FROM orders GROUP BY …;"
+ ],
+ [
+  "Сравнивается отдельный заказ или сумма по клиенту?",
+  "Условие на итог группы помещают в HAVING.",
+  "SELECT …, SUM(…) FROM orders GROUP BY … HAVING SUM(…) > …;"
+ ],
+ [
+  "Сначала оставь оплаты. Каких клиентов затем исключить?",
+  "Раздели фильтр строк WHERE и фильтр групп HAVING.",
+  "SELECT …, COUNT(*), SUM(…) FROM orders WHERE … GROUP BY … HAVING COUNT(*) >= …;"
+ ],
+ [
+  "Какой столбец заказа ссылается на клиента?",
+  "Свяжи внешний ключ с ключом клиента через INNER JOIN. Укажи, чей id выводишь.",
+  "SELECT o.…, c.… FROM orders o INNER JOIN clients c ON o.… = c.…;"
+ ],
+ [
+  "В какой таблице хранится статус оплаты?",
+  "Сначала свяжи записи по клиенту, затем отфильтруй статус.",
+  "SELECT … FROM orders o JOIN clients c ON … WHERE o.… = '…';"
+ ],
+ [
+  "Кто должен остаться, даже если заказа нет?",
+  "Начни с клиентов и сохрани все строки слева через LEFT JOIN.",
+  "SELECT … FROM clients c LEFT JOIN orders o ON …;"
+ ],
+ [
+  "Как выглядит номер заказа у клиента без совпадений?",
+  "Проверь ключ правой таблицы через IS NULL после LEFT JOIN.",
+  "SELECT … FROM clients c LEFT JOIN orders o ON … WHERE o.… IS NULL;"
+ ],
+ [
+  "Почему COUNT(*) может дать единицу при отсутствии заказов?",
+  "Считай ненулевые ключи заказов. Группируй клиентов по уникальному номеру и имени.",
+  "SELECT …, COUNT(o.…) FROM clients c LEFT JOIN orders o ON … GROUP BY …;"
+ ],
+ [
+  "Чему равна сумма, если нет ни одного заказа?",
+  "Сохрани всех клиентов. COALESCE заменит пустую сумму нулём.",
+  "SELECT …, COALESCE(SUM(…), …) FROM clients c LEFT JOIN orders o ON … GROUP BY …;"
+ ],
+ [
+  "Как сохранить клиента, у которого есть только новые заказы?",
+  "Помести проверку статуса в ON и считай ключи заказов.",
+  "SELECT …, COUNT(o.…) FROM clients c LEFT JOIN orders o ON … AND … GROUP BY …;"
+ ],
+ [
+  "К какой категории относится ровно 400 литров?",
+  "CASE WHEN выбирает текстовую метку по условию.",
+  "SELECT …, CASE WHEN … THEN '…' ELSE '…' END FROM orders;"
+ ],
+ [
+  "Для каждого клиента нужны два отдельных счётчика.",
+  "Используй два COUNT с разными FILTER для одной группы.",
+  "SELECT …, COUNT(*) FILTER (WHERE …), COUNT(*) FILTER (WHERE …) FROM orders GROUP BY …;"
+ ],
+ [
+  "Какие заказы идут в числитель, а какие в знаменатель?",
+  "Применяй FILTER только к числителю. Умножь на 100.0 до деления.",
+  "SELECT …, ROUND(100.0 * COUNT(*) FILTER (WHERE …) / COUNT(*), …) FROM orders GROUP BY …;"
+ ],
+ [
+  "Сначала найди среднее по всем заказам.",
+  "В WHERE сравни объём строки со скалярным подзапросом AVG.",
+  "SELECT … FROM orders WHERE … > (SELECT AVG(…) FROM orders);"
+ ],
+ [
+  "Нужны и клиенты без заказов, и те, кто ни разу не платил.",
+  "Проверь отсутствие хотя бы одной оплаты именно у текущего клиента через NOT EXISTS.",
+  "SELECT … FROM clients c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE … AND …);"
+ ],
+ [
+  "Если максимум делят два заказа, нужны оба.",
+  "Сравни объём с MAX в подзапросе для того же клиента.",
+  "SELECT … FROM orders o WHERE … = (SELECT MAX(…) FROM orders x WHERE x.… = o.…);"
+ ],
+ [
+  "Сначала получи суммы оплат по клиентам. Возможна ничья.",
+  "Сохрани суммы в WITH и сравни каждую с общим максимумом.",
+  "WITH t AS (SELECT …, SUM(…) AS s FROM orders WHERE … GROUP BY …) SELECT … FROM t WHERE s = (SELECT MAX(s) FROM t);"
+ ],
+ [
+  "Для кого нумерация начинается заново?",
+  "ROW_NUMBER использует PARTITION BY для клиента и ORDER BY для порядка заказов.",
+  "SELECT …, ROW_NUMBER() OVER (PARTITION BY … ORDER BY …) FROM orders;"
+ ],
+ [
+  "Какой заказ считается предыдущим внутри группы?",
+  "LAG берёт значение предыдущей строки. Оставь NULL для первого заказа.",
+  "SELECT …, LAG(…) OVER (PARTITION BY … ORDER BY …) FROM orders;"
+ ],
+ [
+  "Какие строки входят в итог на текущем шаге?",
+  "Используй оконную SUM с рамкой от начала группы до текущей строки.",
+  "SELECT …, SUM(…) OVER (PARTITION BY … ORDER BY … ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM orders;"
+ ],
+ [
+  "Сначала получи одну сумму на клиента. Как обработать равенство?",
+  "DENSE_RANK даёт одинаковое место равным суммам. Ранжируй все группы вместе.",
+  "SELECT …, SUM(…), DENSE_RANK() OVER (ORDER BY SUM(…) DESC) FROM orders GROUP BY …;"
+ ],
+ [
+  "Как учесть нулевые оплаты и получить общий знаменатель?",
+  "Собери суммы через LEFT JOIN и COALESCE. SUM по окну без разделения даст общий объём.",
+  "WITH t AS (SELECT …, COALESCE(SUM(…), 0) AS s FROM clients c LEFT JOIN orders o ON … AND … GROUP BY …) SELECT …, ROUND(100.0 * s / SUM(s) OVER (), …) FROM t;"
+ ],
+ [
+  "Раздели расчёт на сводку по клиентам и ранжирование. Какие показатели учитывают все заказы?",
+  "Сохрани клиентов через LEFT JOIN. Примени FILTER к сумме и максимальному номеру оплаты. Ранг считай только по объёму, а id добавь в окончательную сортировку.",
+  "WITH t AS (SELECT …, COUNT(…), COALESCE(SUM(…) FILTER (WHERE …), 0) AS s, MAX(…) FILTER (WHERE …) FROM clients c LEFT JOIN orders o ON … GROUP BY …) SELECT t.*, DENSE_RANK() OVER (ORDER BY … DESC) AS r FROM t ORDER BY r, …;"
+ ]
+]
+let hintTask=0,hintLevel=0
+function drawHints(){
+ const body=$('hintBody')
+ body.replaceChildren()
+ const labels=['С чего начать','Какую команду применить','Каркас запроса · замени пропуски']
+ for(let i=0;i<hintLevel;i++){
+  const line=el('div','')
+  line.append(el('small',(i+1)+' · '+labels[i]),el(i===2?'pre':'p',hints[num-1][i]))
+  body.append(line)
+ }
+ $('hintHide').hidden=!hintLevel
+ $('hintNext').hidden=hintLevel===3
+ $('hintNext').textContent=hintLevel===3?'Все подсказки открыты':'Подсказка '+(hintLevel+1)+' из 3'
+}
+$('hintNext').onclick=()=>{hintLevel=Math.min(3,hintLevel+1);drawHints()}
+$('hintHide').onclick=()=>{hintLevel=0;drawHints()}
 function explainTask(){
+ if(hintTask!==num){hintTask=num;hintLevel=0;drawHints()}
  const [,rule,example]=guide.find(([end])=>num<=end)
  $('rule').textContent=rule
  $('syntax').textContent=example+';'
@@ -799,7 +1098,7 @@ $('score').textContent=done+' из '+count;$('percent').textContent=pct+'%';docu
 let logs=day.logs||[]
 $('events').replaceChildren(...logs.map(l=>el('p',readable(l))))
 if(!logs.length)$('events').append(el('p','Записей пока нет'))
-document.querySelectorAll('button,input,select,textarea').forEach(e=>e.disabled=busy)
+document.querySelectorAll('button,input,select,textarea').forEach(e=>{if(!e.closest('#mail'))e.disabled=busy})
 }
 async function run(fn){if(busy)return;busy=true;$('notice').textContent='';render();try{await fn()}catch(e){$('notice').textContent=e.message}finally{busy=false;render()}}
 async function history(d){let a=await all('/'+d.number+'/comments?')
@@ -815,10 +1114,10 @@ d.logs=a.reverse().map(c=>c.user.login+' · '+new Date(c.created_at).toLocaleStr
 async function sync(latest){let records=await all('?state=all&');let list=records.filter(d=>!d.pull_request&&/^\[День\] \d{4}-\d\d-\d\d/.test(d.title)).sort((a,b)=>iso(b).localeCompare(iso(a)));if(!list.length)throw Error('Карточки не найдены')
 let selected=(!latest&&list.find(d=>d.number===day.number))||list.find(d=>iso(d)===moscow())||list[0];await history(selected);days=list;day=selected
 mailIssue=records.find(t=>!t.pull_request&&t.title===mailTitle)?.number
-if(latest){mailItems=[];$('mailHistory').replaceChildren();$('mailText').value='';mailLength();$('mailStatus').textContent='';unconfirmed='';if(view===mailView)view='Сегодня'}
-if(!mailIssue&&view===mailView)view='Сегодня'
+if(latest){mailItems=[];$('mailHistory').replaceChildren();$('mailText').value='';mailLength();$('mailStatus').textContent='';unconfirmed=''}
+
 lessons=records.filter(t=>!t.pull_request&&t.title.startsWith('[Занятие] ')&&t.title.includes(' | ')).sort((a,b)=>b.number-a.number)
-if(!active&&view===mailView)await loadMail()
+
 if(active)await choose(lessons.find(t=>t.number===active.number))}
 async function log(text){
 let c=await api('/'+day.number+'/comments','POST',{body:text});day.logs.unshift(c.user.login+' · '+stamp()+' · '+text)}
@@ -832,7 +1131,7 @@ $('dates').onchange=e=>{let d=days.find(x=>x.number==e.target.value);selectDay(d
 $('filter').onclick=()=>{only=!only;$('filter').textContent=only?'Все пункты':'Только открытые';render()}
 $('refresh').onclick=()=>token?run(()=>sync(false)):location.reload()
 $('note').onsubmit=e=>{e.preventDefault();let input=e.target.querySelector('input');if(input.value.trim())run(async()=>{await log(input.value.trim());input.value=''})}
-document.addEventListener('visibilitychange',()=>{if(token&&day&&!active&&!document.hidden&&!busy&&!$('note').querySelector('input').value)run(()=>sync(false))})
+document.addEventListener('visibilitychange',()=>{if(token&&day&&!active&&!$('mail').open&&!document.hidden&&!busy&&!$('note').querySelector('input').value)run(()=>sync(false))})
 render()
 if(!$('connect').hidden)run(restore)
 </script></html>
