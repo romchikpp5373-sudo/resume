@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7t4nsAmK97MA1PUWobyIYAm/JlUaJA/XfvrUJBgpqdM='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
+<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rZ7ATfowMtFYnH4GjBbhSnTvB34CV06CYAxSAApsDZo='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><style>:root{color-scheme:dark;--bg:#0c1017;--card:#151c26;--sub:#1d2734;--line:#2c3849;--dim:#a8b6c8;--green:#69e4bd;--gap:clamp(12px,1.25vw,24px);--pad:clamp(16px,1.6vw,32px);font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:#eaf1fa;scrollbar-color:#46566c var(--bg)}
 *{box-sizing:border-box}body{margin:0;width:100%;padding:0 var(--pad) var(--pad);min-height:100dvh} [hidden]{display:none!important}
 h1,h2,p{margin:0}h1{font-size:clamp(26px,2.4vw,48px);letter-spacing:-.04em;line-height:1.15;margin:10px 0}h1:first-letter{text-transform:uppercase}h2,b{font-size:1.17rem;line-height:1.35;letter-spacing:-.022em}
@@ -104,6 +104,15 @@ button,select{padding:9px;font-size:13px}nav a{margin-left:0}input,textarea{font
 #pgHelp code,#pgHelp pre,#terminator code{color:var(--green)}
 #pgHelp summary{overflow-wrap:anywhere}
 #terminator{margin:10px 0;font-size:14px;color:#c9d8e6}
+#sub .mailLink{border:1px solid #34725e;color:var(--green);margin-left:auto}
+#mail:not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--gap);align-items:start}
+#mail textarea{display:block;width:100%;margin:16px 0;resize:vertical;min-height:145px}
+#mail .row{margin-bottom:8px}#mailStatus{color:var(--green)}#mailStatus:empty{display:none}
+#mail article{padding:16px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#mail article p{white-space:pre-wrap}#mail article b{color:#ffcb8c}
+#mail article.answered b{color:var(--green)}
+#mail .reply{border-left:3px solid var(--green);padding:10px 14px;background:#102621;border-radius:4px 12px 12px 4px}
+@media(max-width:740px){#mail:not([hidden]){grid-template-columns:minmax(0,1fr)}#sub .mailLink{grid-column:1/-1;width:100%;font-size:14px}}
 </style>
 <header><b><svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" aria-hidden="true"><path d="M5 18v-4m7 4V9m7 9V4"/></svg>Мой прогресс</b><span id="state">Закрытый дневник</span></header>
 <details open id="settings"><summary>Подключить дневник</summary>
@@ -113,6 +122,18 @@ button,select{padding:9px;font-size:13px}nav a{margin-left:0}input,textarea{font
 <small>Включай автовход только на личном устройстве. Зашифрованный ключ хранится в этом браузере. Любой, кто откроет дневник в этом профиле, получит доступ. «Выйти» удаляет сохранённый ключ. Без галочки вход действует до перезагрузки. Запросы отправляются только на api.github.com. Не пересылай ключ другим людям.</small></details>
 <p id="notice" role=status></p>
 <div hidden id="board"><div id="subjects"></div><nav id="sub"></nav><section id="overview" hidden></section>
+<div id="mail" hidden>
+<section><h2>Для ассистента</h2>
+<p>Что важно учесть при следующем разборе или в плане на завтра?</p>
+<form id="mailForm">
+<textarea id="mailText" rows="6" required maxlength="6000" aria-label="Сообщение ассистенту" placeholder="Например, завтра у меня только 20 минут. Хочу ещё раз разобрать условия в SQL."></textarea>
+<div class="row"><button class="dark">Отправить</button><small id="mailCount">0 / 6000</small></div>
+<p role="status" id="mailStatus"></p></form>
+<p>Проверки в 07:00 и 22:00 по Москве. Ответ появится под сообщением. Черновик хранится до перезагрузки страницы.</p>
+<small>Сообщения видны участникам закрытого репозитория. Не добавляй ключи, пароли и данные клиентов. Для уточнения напиши ещё одно сообщение.</small>
+</section>
+<section><div class="row"><h2>Переписка</h2><button id="mailRefresh">Обновить</button></div><div id="mailHistory"></div></section>
+</div>
 <div hidden id="study">
 <section><div class=row><h2 id="topic"></h2><details><summary>Ещё</summary><button id="reloadStudy">Обновить разбор</button><a id="openTask" target="_blank" rel="noreferrer">Карточка GitHub ↗</a></details></div>
 <div hidden id="course">
@@ -305,7 +326,7 @@ if(!/^[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+$/.test(repo)){
 const stamp=()=>new Date().toLocaleString('ru',{timeZone:'Europe/Moscow'}),iso=d=>d.title.slice(7,17)
 function el(tag,txt){let e=document.createElement(tag);e.textContent=txt;return e}
 async function api(path,method='GET',obj){
-let r=await fetch(base+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},cache:'no-store',redirect:'error',body:obj?JSON.stringify(obj):undefined})
+let r=await fetch(path===null?base.slice(0,-7):base+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},cache:'no-store',redirect:'error',body:obj?JSON.stringify(obj):undefined})
 if(r.status===401){
  if(!authenticating){
   if(remembered)await forget()
@@ -456,6 +477,69 @@ function tab(parent,name,selected,action){
  const b=button(name,action)
  b.setAttribute('aria-pressed',String(selected));parent.append(b)
 }
+const mailTitle='[Для ассистента] Сообщения из дневника'
+const mailView='Для ассистента'
+let mailIssue=null,mailItems=[],unconfirmed=''
+const mailStamp=c=>new Date(c.updated_at||c.created_at).toLocaleString('ru',{timeZone:'Europe/Moscow',dateStyle:'short',timeStyle:'short'})
+function drawMail(){
+ const replies=new Map(),notes=[]
+ for(const c of mailItems){
+  const [tag,...lines]=c.body.replaceAll('\r','').split('\n')
+  if(tag==='[Для ассистента]')notes.push([c,lines.join('\n')])
+  const m=tag.match(/^\[Прочитано\] #(\d+)$/)
+  if(m&&c.user.login.toLowerCase()===repo.split('/')[0].toLowerCase())replies.set(m[1],[c,lines.join('\n')])
+ }
+ const list=$('mailHistory')
+ list.replaceChildren()
+ for(const [c,body] of notes.reverse()){
+  const pair=replies.get(String(c.id)),article=el('article','')
+  const read=pair&&Date.parse(pair[0].updated_at||pair[0].created_at)>=Date.parse(c.updated_at||c.created_at)
+  const owner=c.user.login.toLowerCase()===repo.split('/')[0].toLowerCase()
+  const header=el('div','');header.className='row'
+  header.append(el('small',c.user.login+' · '+mailStamp(c)+' МСК'),el('b',read?'Прочитано':owner?'Ожидает проверки':'От участника'))
+  article.append(header,el('p',body))
+  if(pair){
+   if(read)article.className='answered'
+   const reply=el('div','');reply.className='reply'
+   reply.append(el('small',(read?'Ответ':'Ответ до правки')+' · '+mailStamp(pair[0])+' МСК'),el('p',pair[1]))
+   article.append(reply)
+  }
+  list.append(article)
+ }
+ if(!notes.length)list.append(el('p','Здесь появятся твои сообщения и ответы ассистента.'))
+}
+async function loadMail(){
+ const info=await api(null)
+ if(!info.private||info.visibility!=='private')throw Error('Переписка доступна только в закрытом репозитории.')
+ const issue=await api('/'+mailIssue)
+ if(issue.title!==mailTitle||issue.pull_request)throw Error('Карточка переписки изменилась. Отправка остановлена.')
+ mailItems=await all('/'+mailIssue+'/comments?')
+ drawMail()
+}
+function mailLength(){$('mailCount').textContent=$('mailText').value.length+' / 6000'}
+$('mailText').oninput=()=>{mailLength();$('mailStatus').textContent=''}
+$('mailRefresh').onclick=()=>run(loadMail)
+$('mailForm').onsubmit=e=>{
+ e.preventDefault()
+ const input=$('mailText'),msg=input.value.trim(),status=$('mailStatus')
+ if(!msg){status.textContent='Напиши сообщение перед отправкой.';return}
+ run(async()=>{
+  status.textContent='Проверяю доступ…'
+  const body='[Для ассистента]\n'+msg
+  try{
+   await loadMail()
+   if(unconfirmed===body&&mailItems.some(c=>c.body===body)){
+    status.textContent='Такое сообщение уже есть в истории. Повторно не отправлено.'
+    unconfirmed='';return
+   }
+   status.textContent='Отправляю…';unconfirmed=body
+   const c=await api('/'+mailIssue+'/comments','POST',{body})
+   unconfirmed='';mailItems.push(c);drawMail()
+   input.value='';mailLength()
+   status.textContent='Сохранено в дневнике. Ответ появится в переписке после проверки.'
+  }catch(err){status.textContent='Сохранение не подтверждено. Обнови переписку перед повтором. Текст оставлен в поле.';throw err}
+ })
+}
 function navigation(){
  const tabs=$('subjects'),sub=$('sub'),current=active?groupOf(topic(active)):'Сегодня'
  tabs.replaceChildren();sub.replaceChildren()
@@ -470,6 +554,12 @@ function navigation(){
  run(async()=>{await choose(null);view=name;if(name==='Статистика')await loadStats()})
  })
  }
+ if(mailIssue){
+ tab(sub,mailView,!active&&view===mailView,()=>run(async()=>{
+ await choose(null);view=mailView;await loadMail()
+ }))
+ sub.lastChild.className='mailLink'
+ }
  }else if(current==='Проекты'){
  for(const name of sections[current]){
  const t=latestLesson(name)
@@ -479,7 +569,8 @@ function navigation(){
  sub.hidden=!sub.childElementCount
  $('daily').hidden=!!active||view!=='Сегодня'
  $('study').hidden=!active
- $('overview').hidden=!!active||view==='Сегодня'
+ $('mail').hidden=!!active||view!==mailView
+ $('overview').hidden=!!active||view==='Сегодня'||view===mailView
  if(!$('overview').hidden)overview()
 }
 function tally(d){
@@ -723,7 +814,11 @@ if(d.number===3&&topic(d)==='SQL'){
 d.logs=a.reverse().map(c=>c.user.login+' · '+new Date(c.created_at).toLocaleString('ru',{timeZone:'Europe/Moscow'})+' · '+c.body)}
 async function sync(latest){let records=await all('?state=all&');let list=records.filter(d=>!d.pull_request&&/^\[День\] \d{4}-\d\d-\d\d/.test(d.title)).sort((a,b)=>iso(b).localeCompare(iso(a)));if(!list.length)throw Error('Карточки не найдены')
 let selected=(!latest&&list.find(d=>d.number===day.number))||list.find(d=>iso(d)===moscow())||list[0];await history(selected);days=list;day=selected
+mailIssue=records.find(t=>!t.pull_request&&t.title===mailTitle)?.number
+if(latest){mailItems=[];$('mailHistory').replaceChildren();$('mailText').value='';mailLength();$('mailStatus').textContent='';unconfirmed='';if(view===mailView)view='Сегодня'}
+if(!mailIssue&&view===mailView)view='Сегодня'
 lessons=records.filter(t=>!t.pull_request&&t.title.startsWith('[Занятие] ')&&t.title.includes(' | ')).sort((a,b)=>b.number-a.number)
+if(!active&&view===mailView)await loadMail()
 if(active)await choose(lessons.find(t=>t.number===active.number))}
 async function log(text){
 let c=await api('/'+day.number+'/comments','POST',{body:text});day.logs.unshift(c.user.login+' · '+stamp()+' · '+text)}
