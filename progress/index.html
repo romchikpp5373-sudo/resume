@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZFHv0LlbZQ3ArzdlyS7LbiyoVBkr7Q32aIxa2mfo6a0='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
+<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4tlhIHOFqkdYjjiTGvpICfT6qQlRD0W38EN2lv0xKgU='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><style>:root{color-scheme:dark;--bg:#0c1017;--card:#151c26;--sub:#1d2734;--line:#2c3849;--dim:#a8b6c8;--green:#69e4bd;--gap:clamp(12px,1.25vw,24px);--pad:clamp(16px,1.6vw,32px);font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:#eaf1fa;scrollbar-color:#46566c var(--bg)}
 *{box-sizing:border-box}body{margin:0;width:100%;padding:0 var(--pad) var(--pad);min-height:100dvh} [hidden]{display:none!important}
 h1,h2,p{margin:0}h1{font-size:clamp(26px,2.4vw,48px);letter-spacing:-.04em;line-height:1.15;margin:10px 0}h1:first-letter{text-transform:uppercase}h2,b{font-size:1.17rem;line-height:1.35;letter-spacing:-.022em}
@@ -131,6 +131,11 @@ html:has(#mail[open]){overflow:hidden}
 #enCard #enPrompt{margin-top:0;font-weight:600}
 #enBasics b{color:var(--green)}
 @media(max-width:1100px){#enNumbers{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#enQuiz{padding:10px 0;margin:10px 0;border-block:1px solid #335453}
+#enChoices{display:flex;flex-wrap:wrap;gap:8px}#enChoices button{font-size:15px}
+#enCheck:empty{display:none}#enCard #enCheck{color:#ffd39d}#enCard #enCheck.good{color:var(--green)}
+#enLesson h2{color:var(--green);margin:0 0 6px}
+#lesson .phraseHelp{display:block;color:#a6e5d6;border-left:3px solid #489e89;padding:8px 12px;background:#13292a;border-radius:6px;line-height:1.55}
 </style>
 <header><b><svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" aria-hidden="true"><path d="M5 18v-4m7 4V9m7 9V4"/></svg>Мой прогресс</b><span id="state">Закрытый дневник</span></header>
 <details open id="settings"><summary>Подключить дневник</summary>
@@ -244,22 +249,14 @@ HAVING COUNT(*) &gt; 2;</pre>
 <pre id="sample"></pre><p id="difference"></p>
 <table><thead><tr><th>Клиент<code>name</code></th><th>№ заказа<code>id</code></th><th>Литры<code>litres</code></th></tr></thead><tbody id="joined"></tbody></table>
 </details></div>
-<div id="lesson"></div><details id="plan" hidden><summary>План направления</summary><ol id="steps"></ol></details></section>
-<section><div class=row><h2>Твоя работа</h2></div>
-<div hidden id="lab">
-<div id="schema">clients.id = orders.client_id</div>
-<div class="tools"><button id="execute" class="dark">Выполнить · Ctrl+Enter</button><button id="script">Весь скрипт</button><button id="suggest">Автодополнение</button><button id="example">Вставить пример</button><details><summary>Настройки</summary><button id="restore">Сброс базы</button></details></div>
-<p id="terminator">Завершай запрос точкой с запятой <code>;</code> после последней части команды. <button type="button" id="showRules">Правила SQL</button></p>
-<div id="cm"></div><div id="dbstate" role="status">Загрузка редактора…</div><div id="output"></div>
-<details><summary>История запусков</summary><select id="runs" aria-label="История SQL"><option>Вставить из истории вкладки</option></select></details></div>
-<p class="muted" hidden id="tips">Выполняется выделение или запрос под курсором. Разделяй команды точкой с запятой. Ctrl+Space — подсказки. База и история запусков живут до перезагрузки. На проверку отправляется весь текст редактора. Объяснения пиши после --.</p>
 <div id="englishHelp" hidden>
 <div id="enLesson">
-<b>Подсказки к переводу</b>
-<small>Выбери номер фразы</small>
+<h2>Правила и подсказки</h2>
+<small>Выбери номер фразы. Сначала попробуй мини-задание.</small>
 <div id="enNumbers" role="group" aria-label="Номер фразы"></div>
 <div id="enCard" aria-live="polite">
-<p id="enPrompt"></p><div id="enPattern" lang="en"></div>
+<p id="enPrompt"></p><div id="enQuiz"><small>Выбери слово для пропуска</small><p id="enTest" lang="en"></p><div id="enChoices"></div><p id="enCheck" role="status"></p></div>
+<div id="enPattern" lang="en"></div>
 <p id="enRule"></p><small>Похожий пример</small>
 <div lang="en" id="enExample"></div><small id="enMeaning"></small>
 </div></div>
@@ -273,6 +270,15 @@ HAVING COUNT(*) &gt; 2;</pre>
 <p><b>Я хочу что-то сделать.</b> После <span lang="en">want</span> поставь <span lang="en">to</span> и действие. <span lang="en">I want to swim.</span> — Я хочу плавать.</p>
 <p><b>Перед отправкой</b> проверь заглавные буквы в <span lang="en">I, English, Monday</span>. В конце поставь точку или вопросительный знак.</p>
 </details></div>
+<div id="lesson"></div><details id="plan" hidden><summary>План направления</summary><ol id="steps"></ol></details></section>
+<section><div class=row><h2>Твоя работа</h2></div>
+<div hidden id="lab">
+<div id="schema">clients.id = orders.client_id</div>
+<div class="tools"><button id="execute" class="dark">Выполнить · Ctrl+Enter</button><button id="script">Весь скрипт</button><button id="suggest">Автодополнение</button><button id="example">Вставить пример</button><details><summary>Настройки</summary><button id="restore">Сброс базы</button></details></div>
+<p id="terminator">Завершай запрос точкой с запятой <code>;</code> после последней части команды. <button type="button" id="showRules">Правила SQL</button></p>
+<div id="cm"></div><div id="dbstate" role="status">Загрузка редактора…</div><div id="output"></div>
+<details><summary>История запусков</summary><select id="runs" aria-label="История SQL"><option>Вставить из истории вкладки</option></select></details></div>
+<p class="muted" hidden id="tips">Выполняется выделение или запрос под курсором. Разделяй команды точкой с запятой. Ctrl+Space — подсказки. База и история запусков живут до перезагрузки. На проверку отправляется весь текст редактора. Объяснения пиши после --.</p>
 <textarea id="answer"  rows="6" maxlength="12000" placeholder="Напиши решение, объясни ход мысли или задай вопрос…" aria-label="Твоя работа"></textarea>
 <div hidden id="checkArea"><div class=row><button class=dark id="grade">Проверить и сохранить</button><button id="advance">Дальше →</button></div><p role=status id="progressMsg"></p>
 <p class=muted>Проверяется один запрос из всего редактора на двух чистых наборах. Сравниваются значения, столбцы по порядку и сортировка, если она задана. Имена столбцов не учитываются. Верное решение сохраняется в закрытом журнале. Для разбора ошибки отправь попытку ниже.</p></div><details id="manual"><summary>Спросить или отправить на разбор</summary><div id="send"><button class="dark" id="submitWork">Отправить на проверку</button><button id="ask">Задать вопрос</button></div></details>
@@ -1033,6 +1039,28 @@ const enRules=[
  ['Do you … on …?','Начни с Do you, добавь действие. Перед днём недели поставь on. День напиши с большой буквы.','Do you study on Monday?','Ты учишься в понедельник?'],
  ['I want to … and …','Соедини два действия словом and. Одного to перед первым действием достаточно. Запомни пару earn money — зарабатывать деньги.','I want to read and write.','Я хочу читать и писать.']
 ]
+const enPractice=[
+ ['I ___ in a small town.','am live','live',1,'Когда говоришь, где живёшь, после I сразу ставь live.'],
+ ['I ___ 30 years old.','am','have',0,'Для возраста используй I am или I’m.'],
+ ['I work ___ a waiter.','as','in',0,'Когда называешь профессию, ставь as.'],
+ ['We work ___.','remote','remotely',1,'Remotely отвечает на вопрос «как?».'],
+ ['I want ___ improve my writing.','for','to',1,'Перед действием после want ставь to.'],
+ ['I read ___ day.','every','very',0,'Every значит «каждый», а very — «очень».'],
+ ['I ___ like noise.','am not','don’t',1,'Чтобы сказать «мне не нравится», используй I don’t like.'],
+ ['I have experience ___ with data.','working','work',0,'После experience здесь нужна форма на -ing.'],
+ ['___ you read on Sunday?','Are','Do',1,'Для вопроса об обычном действии начни с Do you.'],
+ ['I want to ___ money.','earn','achieve',0,'Earn money значит «зарабатывать деньги».']
+]
+function drawPractice(i){
+ const [prompt,a,b,correct,why]=enPractice[i]
+ $('enTest').textContent=prompt
+ const out=$('enCheck')
+ out.textContent=''
+ $('enChoices').replaceChildren(...[a,b].map((word,k)=>button(word,()=>{
+  out.className=k===correct?'good':''
+  out.textContent=(k===correct?'Верно! ':'Попробуй ещё раз. ')+why
+ })))
+}
 function englishHelp(){
  const english=topic(active)==='Английский'
  $('englishHelp').hidden=!english
@@ -1041,6 +1069,7 @@ function englishHelp(){
  if(active.number!==2||$('enNumbers').childElementCount)return
  const phrases=active.body.split('\n').filter(line=>/^\d+\. /.test(line))
  function selectPhrase(i){
+  drawPractice(i)
   $('enPrompt').textContent=phrases[i]||'Фраза №'+(i+1)
   const ids=['enPattern','enRule','enExample','enMeaning']
   enRules[i].forEach((value,k)=>$(ids[k]).textContent=value)
@@ -1086,6 +1115,14 @@ if(refs.length)assigned.append(el('b','Занятия дня'))
  $('topic').textContent=current
  $('lessonList').replaceChildren(...lessons.filter(t=>topic(t)===current).map(t=>new Option((t.state==='closed'?'✓ ':'')+t.title.split(' | ').slice(1).join(' | '),t.number,false,t===active)))
  $('lesson').textContent=current==='SQL'?active.body.replace('Запросы здесь не выполняются.','Проверь результат в учебной базе.'):active.body
+if(current==='Английский'&&active.number===2){
+ const lines=active.body.split('\n')
+ $('lesson').replaceChildren()
+ for(const line of lines){
+  if(line.startsWith('💡 '))$('lesson').append(Object.assign(el('span',line),{className:'phraseHelp'}))
+  else if(line.trim())$('lesson').append(el('p',line))
+ }
+}
 let sqlMode=current==='SQL'
 $('pgHelp').hidden=$('map').hidden=!sqlMode
 if(sqlMode)$('lesson').textContent=$('lesson').textContent.replace(/clients\(id, name\)[\s\S]*?14 +2 +400 +paid\s*/,'').replace('20 минут · Вымышленные данные','20 минут · Вымышленные данные')
