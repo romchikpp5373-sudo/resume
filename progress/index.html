@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-poaIXOukvrJSVnbZCfzwnJyukMU/5lckHp8ODll2PQ0='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
+<!doctype html><html lang="ru"><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ZFHv0LlbZQ3ArzdlyS7LbiyoVBkr7Q32aIxa2mfo6a0='; connect-src 'self' https://api.github.com; worker-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Мой прогресс · Дневник</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><style>:root{color-scheme:dark;--bg:#0c1017;--card:#151c26;--sub:#1d2734;--line:#2c3849;--dim:#a8b6c8;--green:#69e4bd;--gap:clamp(12px,1.25vw,24px);--pad:clamp(16px,1.6vw,32px);font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:#eaf1fa;scrollbar-color:#46566c var(--bg)}
 *{box-sizing:border-box}body{margin:0;width:100%;padding:0 var(--pad) var(--pad);min-height:100dvh} [hidden]{display:none!important}
 h1,h2,p{margin:0}h1{font-size:clamp(26px,2.4vw,48px);letter-spacing:-.04em;line-height:1.15;margin:10px 0}h1:first-letter{text-transform:uppercase}h2,b{font-size:1.17rem;line-height:1.35;letter-spacing:-.022em}
@@ -121,6 +121,16 @@ html:has(#mail[open]){overflow:hidden}
 #mail article p{white-space:pre-wrap}#mail article b{color:#ffcb8c}
 #mail article.answered b{color:var(--green)}
 #mail .reply{border-left:3px solid var(--green);padding:10px 14px;background:#102621;border-radius:4px 12px 12px 4px}
+#englishHelp{margin-bottom:14px;overflow-wrap:anywhere}
+#enNumbers{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:10px 0}
+#enNumbers button{padding:9px 0}
+#enNumbers [aria-pressed=true]{color:#102b24;background:var(--green)}
+#enCard{padding:14px;background:#142b2b;border:1px solid #285550;border-radius:12px}
+#enCard p{margin:7px 0}#enPattern{color:var(--green);font-weight:600}
+#enCard small{display:block;color:#bbcdd8}
+#enCard #enPrompt{margin-top:0;font-weight:600}
+#enBasics b{color:var(--green)}
+@media(max-width:1100px){#enNumbers{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 <header><b><svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" aria-hidden="true"><path d="M5 18v-4m7 4V9m7 9V4"/></svg>Мой прогресс</b><span id="state">Закрытый дневник</span></header>
 <details open id="settings"><summary>Подключить дневник</summary>
@@ -243,6 +253,26 @@ HAVING COUNT(*) &gt; 2;</pre>
 <div id="cm"></div><div id="dbstate" role="status">Загрузка редактора…</div><div id="output"></div>
 <details><summary>История запусков</summary><select id="runs" aria-label="История SQL"><option>Вставить из истории вкладки</option></select></details></div>
 <p class="muted" hidden id="tips">Выполняется выделение или запрос под курсором. Разделяй команды точкой с запятой. Ctrl+Space — подсказки. База и история запусков живут до перезагрузки. На проверку отправляется весь текст редактора. Объяснения пиши после --.</p>
+<div id="englishHelp" hidden>
+<div id="enLesson">
+<b>Подсказки к переводу</b>
+<small>Выбери номер фразы</small>
+<div id="enNumbers" role="group" aria-label="Номер фразы"></div>
+<div id="enCard" aria-live="polite">
+<p id="enPrompt"></p><div id="enPattern" lang="en"></div>
+<p id="enRule"></p><small>Похожий пример</small>
+<div lang="en" id="enExample"></div><small id="enMeaning"></small>
+</div></div>
+<details id="enBasics"><summary>Как построить фразу · простые правила</summary>
+<p>Начни с вопроса «Что я хочу сказать?»</p>
+<p><b>Я что-то делаю.</b> Скажи, кто и что делает. <span lang="en">I read.</span> — Я читаю. Так говорят о привычках и фактах. Это время называется Present Simple.</p>
+<p><b>Я кто-то или какой-то.</b> Тут нужно <span lang="en">am</span>. <span lang="en">I am a student.</span> — Я студент. <span lang="en">I’m tired.</span> — Я устал. <span lang="en">I’m</span> — короткая форма <span lang="en">I am</span>.</p>
+<p><b>Я не делаю.</b> Поставь <span lang="en">don’t</span> перед действием. <span lang="en">I don’t drive.</span> — Я не вожу машину.</p>
+<p><b>Ты делаешь?</b> Начни с <span lang="en">Do you</span>. <span lang="en">Do you drive?</span> — Ты водишь машину?</p>
+<p><b>А если уже есть am или are?</b> Добавь <span lang="en">not</span> для отрицания. <span lang="en">I’m not tired.</span> — Я не устал. В вопросе переставь слова. <span lang="en">You are ready.</span> — Ты готов. <span lang="en">Are you ready?</span> — Ты готов?</p>
+<p><b>Я хочу что-то сделать.</b> После <span lang="en">want</span> поставь <span lang="en">to</span> и действие. <span lang="en">I want to swim.</span> — Я хочу плавать.</p>
+<p><b>Перед отправкой</b> проверь заглавные буквы в <span lang="en">I, English, Monday</span>. В конце поставь точку или вопросительный знак.</p>
+</details></div>
 <textarea id="answer"  rows="6" maxlength="12000" placeholder="Напиши решение, объясни ход мысли или задай вопрос…" aria-label="Твоя работа"></textarea>
 <div hidden id="checkArea"><div class=row><button class=dark id="grade">Проверить и сохранить</button><button id="advance">Дальше →</button></div><p role=status id="progressMsg"></p>
 <p class=muted>Проверяется один запрос из всего редактора на двух чистых наборах. Сравниваются значения, столбцы по порядку и сортировка, если она задана. Имена столбцов не учитываются. Верное решение сохраняется в закрытом журнале. Для разбора ошибки отправь попытку ниже.</p></div><details id="manual"><summary>Спросить или отправить на разбор</summary><div id="send"><button class="dark" id="submitWork">Отправить на проверку</button><button id="ask">Задать вопрос</button></div></details>
@@ -991,6 +1021,38 @@ const plans={
  'Карьера':['Сравнить две роли и выбрать целевую','Собрать требования из вакансий и оценить свои навыки','Подготовить резюме и примеры работ','Записывать отклики и следующие шаги в журнал','Разбирать вопросы с собеседований','Сравнивать предложения по задачам, формату и доходу'],
  'Английский':['Повторить слова из прошлой работы','Разобрать одну грамматическую конструкцию','Перевести фразы и составить короткий диалог','Прочитать фрагмент документации с переводчиком','Вернуться к ошибкам из разбора']
 }
+const enRules=[
+ ['I live in …','«Живу» уже обозначает действие. После I сразу пиши live. Перед городом поставь in.','I live in London.','Я живу в Лондоне.'],
+ ['I’m … years old.','Говоря о возрасте, начинай с I’m. Вставь число вместо точек. Можно сказать короче и закончить на числе.','I’m 25 years old.','Мне 25 лет.'],
+ ['I work as a …','Когда называешь профессию, as значит «в качестве». Перед sales manager нужна маленькая вставка a.','I work as a driver.','Я работаю водителем.'],
+ ['I want to …','«Хочу сделать» — want to и действие. «Как работать?» — remotely. Слово remote описывает саму работу, например a remote job.','I can work remotely.','Я могу работать удалённо.'],
+ ['I want to improve …','После improve скажи, что хочешь улучшить. Для «мой» и «мои» подходит одно слово my.','I want to improve my English.','Я хочу улучшить свой английский.'],
+ ['I … every day.','Начни с I и действия. «Каждый день» пишется в два слова — every day. Названия языков начинай с большой буквы.','I study Spanish every day.','Я изучаю испанский каждый день.'],
+ ['I don’t like …','Если тебе что-то не нравится, начни с I don’t like. Затем назови, что именно. Проверь порядок букв в cold.','I don’t like long meetings.','Я не люблю долгие встречи.'],
+ ['I have experience …','После experience назови действие с окончанием -ing. Например, work превращается в working. «С кем?» — with.','I have experience working with children.','У меня есть опыт работы с детьми.'],
+ ['Do you … on …?','Начни с Do you, добавь действие. Перед днём недели поставь on. День напиши с большой буквы.','Do you study on Monday?','Ты учишься в понедельник?'],
+ ['I want to … and …','Соедини два действия словом and. Одного to перед первым действием достаточно. Запомни пару earn money — зарабатывать деньги.','I want to read and write.','Я хочу читать и писать.']
+]
+function englishHelp(){
+ const english=topic(active)==='Английский'
+ $('englishHelp').hidden=!english
+ if(!english)return
+ $('enLesson').hidden=active.number!==2
+ if(active.number!==2||$('enNumbers').childElementCount)return
+ const phrases=active.body.split('\n').filter(line=>/^\d+\. /.test(line))
+ function selectPhrase(i){
+  $('enPrompt').textContent=phrases[i]||'Фраза №'+(i+1)
+  const ids=['enPattern','enRule','enExample','enMeaning']
+  enRules[i].forEach((value,k)=>$(ids[k]).textContent=value)
+  Array.from($('enNumbers').children).forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)))
+ }
+ enRules.forEach((_,i)=>{
+  const b=button(String(i+1),()=>selectPhrase(i))
+  b.setAttribute('aria-label','Фраза '+(i+1))
+  $('enNumbers').append(b)
+ })
+ selectPhrase(0)
+}
 function showStudy(){
  navigation()
  let assigned=$('assigned')
@@ -1020,6 +1082,7 @@ if(refs.length)assigned.append(el('b','Занятия дня'))
  }
  $('reviewTitle').textContent='Попытки и разборы · '+active.logs.length
  $('lesson').hidden=!!training()
+ englishHelp()
  $('topic').textContent=current
  $('lessonList').replaceChildren(...lessons.filter(t=>topic(t)===current).map(t=>new Option((t.state==='closed'?'✓ ':'')+t.title.split(' | ').slice(1).join(' | '),t.number,false,t===active)))
  $('lesson').textContent=current==='SQL'?active.body.replace('Запросы здесь не выполняются.','Проверь результат в учебной базе.'):active.body
